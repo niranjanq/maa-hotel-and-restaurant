@@ -10,11 +10,29 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ManagerRouteImport } from './routes/manager'
 import { Route as OwnerRouteImport } from './routes/owner'
+import { Route as ApiOrdersRouteImport } from './routes/api.orders'
+import { Route as ApiTablesRouteImport } from './routes/api.tables'
+import { Route as TQrSlugRouteImport } from './routes/t.$qrSlug'
+import { Route as ApiManagerAuthRouteImport } from './routes/api.manager.auth'
+import { Route as ApiOrdersIdRouteImport } from './routes/api.orders.$id'
+import { Route as ApiOrdersStreamRouteImport } from './routes/api.orders.stream'
+import { Route as ApiOwnerAuthRouteImport } from './routes/api.owner.auth'
+import { Route as ApiOwnerMenuRouteImport } from './routes/api.owner.menu'
+import { Route as ApiOwnerWorkspaceRouteImport } from './routes/api.owner.workspace'
+import { Route as ApiTQrSlugRouteImport } from './routes/api.t.$qrSlug'
+import { Route as ApiTablesIdRouteImport } from './routes/api.tables.$id'
+import { Route as ApiTablesIdRotateQrRouteImport } from './routes/api.tables.$id.rotate-qr'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManagerRoute = ManagerRouteImport.update({
+  id: '/manager',
+  path: '/manager',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OwnerRoute = OwnerRouteImport.update({
@@ -22,31 +40,185 @@ const OwnerRoute = OwnerRouteImport.update({
   path: '/owner',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOrdersRoute = ApiOrdersRouteImport.update({
+  id: '/api/orders',
+  path: '/api/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTablesRoute = ApiTablesRouteImport.update({
+  id: '/api/tables',
+  path: '/api/tables',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TQrSlugRoute = TQrSlugRouteImport.update({
+  id: '/t/$qrSlug',
+  path: '/t/$qrSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiManagerAuthRoute = ApiManagerAuthRouteImport.update({
+  id: '/api/manager/auth',
+  path: '/api/manager/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOrdersIdRoute = ApiOrdersIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiOrdersRoute,
+} as any)
+const ApiOrdersStreamRoute = ApiOrdersStreamRouteImport.update({
+  id: '/stream',
+  path: '/stream',
+  getParentRoute: () => ApiOrdersRoute,
+} as any)
+const ApiOwnerAuthRoute = ApiOwnerAuthRouteImport.update({
+  id: '/api/owner/auth',
+  path: '/api/owner/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOwnerMenuRoute = ApiOwnerMenuRouteImport.update({
+  id: '/api/owner/menu',
+  path: '/api/owner/menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOwnerWorkspaceRoute = ApiOwnerWorkspaceRouteImport.update({
+  id: '/api/owner/workspace',
+  path: '/api/owner/workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTQrSlugRoute = ApiTQrSlugRouteImport.update({
+  id: '/api/t/$qrSlug',
+  path: '/api/t/$qrSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTablesIdRoute = ApiTablesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiTablesRoute,
+} as any)
+const ApiTablesIdRotateQrRoute = ApiTablesIdRotateQrRouteImport.update({
+  id: '/rotate-qr',
+  path: '/rotate-qr',
+  getParentRoute: () => ApiTablesIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/manager': typeof ManagerRoute
   '/owner': typeof OwnerRoute
+  '/api/orders': typeof ApiOrdersRouteWithChildren
+  '/api/tables': typeof ApiTablesRouteWithChildren
+  '/t/$qrSlug': typeof TQrSlugRoute
+  '/api/manager/auth': typeof ApiManagerAuthRoute
+  '/api/orders/$id': typeof ApiOrdersIdRoute
+  '/api/orders/stream': typeof ApiOrdersStreamRoute
+  '/api/owner/auth': typeof ApiOwnerAuthRoute
+  '/api/owner/menu': typeof ApiOwnerMenuRoute
+  '/api/owner/workspace': typeof ApiOwnerWorkspaceRoute
+  '/api/t/$qrSlug': typeof ApiTQrSlugRoute
+  '/api/tables/$id': typeof ApiTablesIdRouteWithChildren
+  '/api/tables/$id/rotate-qr': typeof ApiTablesIdRotateQrRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/manager': typeof ManagerRoute
   '/owner': typeof OwnerRoute
+  '/api/orders': typeof ApiOrdersRouteWithChildren
+  '/api/tables': typeof ApiTablesRouteWithChildren
+  '/t/$qrSlug': typeof TQrSlugRoute
+  '/api/manager/auth': typeof ApiManagerAuthRoute
+  '/api/orders/$id': typeof ApiOrdersIdRoute
+  '/api/orders/stream': typeof ApiOrdersStreamRoute
+  '/api/owner/auth': typeof ApiOwnerAuthRoute
+  '/api/owner/menu': typeof ApiOwnerMenuRoute
+  '/api/owner/workspace': typeof ApiOwnerWorkspaceRoute
+  '/api/t/$qrSlug': typeof ApiTQrSlugRoute
+  '/api/tables/$id': typeof ApiTablesIdRouteWithChildren
+  '/api/tables/$id/rotate-qr': typeof ApiTablesIdRotateQrRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/manager': typeof ManagerRoute
   '/owner': typeof OwnerRoute
+  '/api/orders': typeof ApiOrdersRouteWithChildren
+  '/api/tables': typeof ApiTablesRouteWithChildren
+  '/t/$qrSlug': typeof TQrSlugRoute
+  '/api/manager/auth': typeof ApiManagerAuthRoute
+  '/api/orders/$id': typeof ApiOrdersIdRoute
+  '/api/orders/stream': typeof ApiOrdersStreamRoute
+  '/api/owner/auth': typeof ApiOwnerAuthRoute
+  '/api/owner/menu': typeof ApiOwnerMenuRoute
+  '/api/owner/workspace': typeof ApiOwnerWorkspaceRoute
+  '/api/t/$qrSlug': typeof ApiTQrSlugRoute
+  '/api/tables/$id': typeof ApiTablesIdRouteWithChildren
+  '/api/tables/$id/rotate-qr': typeof ApiTablesIdRotateQrRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/owner'
+  fullPaths:
+    | '/'
+    | '/manager'
+    | '/owner'
+    | '/api/orders'
+    | '/api/tables'
+    | '/t/$qrSlug'
+    | '/api/manager/auth'
+    | '/api/orders/$id'
+    | '/api/orders/stream'
+    | '/api/owner/auth'
+    | '/api/owner/menu'
+    | '/api/owner/workspace'
+    | '/api/t/$qrSlug'
+    | '/api/tables/$id'
+    | '/api/tables/$id/rotate-qr'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/owner'
-  id: '__root__' | '/' | '/owner'
+  to:
+    | '/'
+    | '/manager'
+    | '/owner'
+    | '/api/orders'
+    | '/api/tables'
+    | '/t/$qrSlug'
+    | '/api/manager/auth'
+    | '/api/orders/$id'
+    | '/api/orders/stream'
+    | '/api/owner/auth'
+    | '/api/owner/menu'
+    | '/api/owner/workspace'
+    | '/api/t/$qrSlug'
+    | '/api/tables/$id'
+    | '/api/tables/$id/rotate-qr'
+  id:
+    | '__root__'
+    | '/'
+    | '/manager'
+    | '/owner'
+    | '/api/orders'
+    | '/api/tables'
+    | '/t/$qrSlug'
+    | '/api/manager/auth'
+    | '/api/orders/$id'
+    | '/api/orders/stream'
+    | '/api/owner/auth'
+    | '/api/owner/menu'
+    | '/api/owner/workspace'
+    | '/api/t/$qrSlug'
+    | '/api/tables/$id'
+    | '/api/tables/$id/rotate-qr'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ManagerRoute: typeof ManagerRoute
   OwnerRoute: typeof OwnerRoute
+  ApiOrdersRoute: typeof ApiOrdersRouteWithChildren
+  ApiTablesRoute: typeof ApiTablesRouteWithChildren
+  TQrSlugRoute: typeof TQrSlugRoute
+  ApiManagerAuthRoute: typeof ApiManagerAuthRoute
+  ApiOwnerAuthRoute: typeof ApiOwnerAuthRoute
+  ApiOwnerMenuRoute: typeof ApiOwnerMenuRoute
+  ApiOwnerWorkspaceRoute: typeof ApiOwnerWorkspaceRoute
+  ApiTQrSlugRoute: typeof ApiTQrSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/manager': {
+      id: '/manager'
+      path: '/manager'
+      fullPath: '/manager'
+      preLoaderRoute: typeof ManagerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/owner': {
       id: '/owner'
       path: '/owner'
@@ -65,12 +244,143 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/orders': {
+      id: '/api/orders'
+      path: '/api/orders'
+      fullPath: '/api/orders'
+      preLoaderRoute: typeof ApiOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tables': {
+      id: '/api/tables'
+      path: '/api/tables'
+      fullPath: '/api/tables'
+      preLoaderRoute: typeof ApiTablesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/t/$qrSlug': {
+      id: '/t/$qrSlug'
+      path: '/t/$qrSlug'
+      fullPath: '/t/$qrSlug'
+      preLoaderRoute: typeof TQrSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/manager/auth': {
+      id: '/api/manager/auth'
+      path: '/api/manager/auth'
+      fullPath: '/api/manager/auth'
+      preLoaderRoute: typeof ApiManagerAuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/orders/$id': {
+      id: '/api/orders/$id'
+      path: '/$id'
+      fullPath: '/api/orders/$id'
+      preLoaderRoute: typeof ApiOrdersIdRouteImport
+      parentRoute: typeof ApiOrdersRoute
+    }
+    '/api/orders/stream': {
+      id: '/api/orders/stream'
+      path: '/stream'
+      fullPath: '/api/orders/stream'
+      preLoaderRoute: typeof ApiOrdersStreamRouteImport
+      parentRoute: typeof ApiOrdersRoute
+    }
+    '/api/owner/auth': {
+      id: '/api/owner/auth'
+      path: '/api/owner/auth'
+      fullPath: '/api/owner/auth'
+      preLoaderRoute: typeof ApiOwnerAuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/owner/menu': {
+      id: '/api/owner/menu'
+      path: '/api/owner/menu'
+      fullPath: '/api/owner/menu'
+      preLoaderRoute: typeof ApiOwnerMenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/owner/workspace': {
+      id: '/api/owner/workspace'
+      path: '/api/owner/workspace'
+      fullPath: '/api/owner/workspace'
+      preLoaderRoute: typeof ApiOwnerWorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/t/$qrSlug': {
+      id: '/api/t/$qrSlug'
+      path: '/api/t/$qrSlug'
+      fullPath: '/api/t/$qrSlug'
+      preLoaderRoute: typeof ApiTQrSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tables/$id': {
+      id: '/api/tables/$id'
+      path: '/$id'
+      fullPath: '/api/tables/$id'
+      preLoaderRoute: typeof ApiTablesIdRouteImport
+      parentRoute: typeof ApiTablesRoute
+    }
+    '/api/tables/$id/rotate-qr': {
+      id: '/api/tables/$id/rotate-qr'
+      path: '/rotate-qr'
+      fullPath: '/api/tables/$id/rotate-qr'
+      preLoaderRoute: typeof ApiTablesIdRotateQrRouteImport
+      parentRoute: typeof ApiTablesIdRoute
+    }
   }
 }
 
+interface ApiOrdersRouteChildren {
+  ApiOrdersIdRoute: typeof ApiOrdersIdRoute
+  ApiOrdersStreamRoute: typeof ApiOrdersStreamRoute
+}
+
+const ApiOrdersRouteChildren: ApiOrdersRouteChildren = {
+  ApiOrdersIdRoute: ApiOrdersIdRoute,
+  ApiOrdersStreamRoute: ApiOrdersStreamRoute,
+}
+
+const ApiOrdersRouteWithChildren = ApiOrdersRoute._addFileChildren(
+  ApiOrdersRouteChildren,
+)
+
+interface ApiTablesIdRouteChildren {
+  ApiTablesIdRotateQrRoute: typeof ApiTablesIdRotateQrRoute
+}
+
+const ApiTablesIdRouteChildren: ApiTablesIdRouteChildren = {
+  ApiTablesIdRotateQrRoute: ApiTablesIdRotateQrRoute,
+}
+
+const ApiTablesIdRouteWithChildren = ApiTablesIdRoute._addFileChildren(
+  ApiTablesIdRouteChildren,
+)
+
+interface ApiTablesRouteChildren {
+  ApiTablesIdRoute: typeof ApiTablesIdRouteWithChildren
+}
+
+const ApiTablesRouteChildren: ApiTablesRouteChildren = {
+  ApiTablesIdRoute: ApiTablesIdRouteWithChildren,
+}
+
+const ApiTablesRouteWithChildren = ApiTablesRoute._addFileChildren(
+  ApiTablesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ManagerRoute: ManagerRoute,
   OwnerRoute: OwnerRoute,
+  ApiOrdersRoute: ApiOrdersRouteWithChildren,
+  ApiTablesRoute: ApiTablesRouteWithChildren,
+  TQrSlugRoute: TQrSlugRoute,
+  ApiManagerAuthRoute: ApiManagerAuthRoute,
+  ApiOwnerAuthRoute: ApiOwnerAuthRoute,
+  ApiOwnerMenuRoute: ApiOwnerMenuRoute,
+  ApiOwnerWorkspaceRoute: ApiOwnerWorkspaceRoute,
+  ApiTQrSlugRoute: ApiTQrSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

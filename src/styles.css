@@ -300,3 +300,93 @@ input,textarea { display: block; width: 100%; border: 1px solid var(--border); b
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
 .owner-page { min-height:100vh;background:var(--sand); } .owner-header {display:flex;justify-content:space-between;align-items:center;padding:25px 6%;gap:20px;background:var(--background)} .owner-login {max-width:430px;margin:65px auto;padding:35px;background:var(--card);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;gap:20px;text-align:center;align-items:center} .owner-login h1,.workspace h1 {font:500 32px/1.4 var(--font-display)} .owner-login p {font-size:13px;line-height:1.8;color:var(--muted-foreground)} .owner-login small {font-size:10px;color:var(--muted-foreground)} .provider-button,.google-button {width:100%;height:42px} .google-button {background:#fff;color:#1f1f1f;border-color:#747775} .workspace {padding:45px 6%;max-width:1400px;margin:auto} .workspace-heading,.panel-title {display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px} .workspace-heading p {font-size:12px;color:var(--muted-foreground);margin-top:12px} .workspace-columns {display:grid;grid-template-columns:1fr 1fr;gap:25px} .workspace-panel {background:var(--card);border:1px solid var(--border);border-radius:10px;padding:25px;min-width:0} .workspace-panel h2 {font-size:26px} .workspace-panel h2 small {font-size:16px} .dish-form {background:var(--sand);padding:20px;border-radius:6px;margin-bottom:20px} .dish-form h3 {margin-bottom:15px} .spaced-label {margin-top:15px;margin-bottom:7px} .checkbox-label {display:flex;gap:10px;align-items:center;margin:15px 0} .checkbox-label input {width:16px;margin:0} .form-actions {display:flex;gap:10px;margin-top:20px} .owner-dish {display:flex;justify-content:space-between;gap:12px;align-items:center;padding:18px 0;border-bottom:1px solid var(--border)} .owner-dish p,.panel-empty {font-size:12px;color:var(--muted-foreground);line-height:1.8} .panel-empty {padding:25px 0} .kitchen-order {border:1px solid var(--border);border-radius:6px;padding:18px;margin-top:20px} .kitchen-order small {font-size:9px;overflow-wrap:anywhere} .kitchen-order p,.kitchen-order li {font-size:12px;line-height:1.8;margin:8px 0} .kitchen-order ul {margin:12px 0} .kitchen-order .panel-title {margin:0} @media(max-width:640px){.workspace-columns{grid-template-columns:1fr}.workspace-heading{align-items:flex-start;flex-direction:column}.owner-login{margin:30px 15px}.owner-header .wordmark strong{font-size:23px}.workspace{padding:30px 5%}.owner-header .text-button{font-size:10px}}
+
+/* Dynamic Table QR Ordering & Manager Dashboard */
+.qr-site-header { position: sticky; top: 0; z-index: 30; background: var(--background); border-bottom: 1px solid var(--border); }
+.qr-table-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: var(--sand); border: 1px solid var(--border); font-size: 13px; color: var(--foreground); }
+.qr-main { padding-bottom: 88px; }
+.qr-banner { padding: 34px 6% 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+.qr-banner h1 { font: 500 36px/1.25 var(--font-display); margin-top: 8px; }
+.qr-banner p { font-size: 14px; color: var(--muted-foreground); margin-top: 6px; }
+.qr-diner-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); font-size: 13px; }
+.qr-switch-link { background: none; border: none; color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0 2px; }
+.qr-offline-banner { margin: 12px 6% 0; padding: 10px 14px; border-radius: 8px; background: #fef3c7; color: #92400e; font-size: 13px; }
+.qr-menu-section { padding-top: 24px; }
+.qr-gate-form { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+.qr-gate-form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; }
+.qr-gate-form input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); font-size: 14px; }
+.qr-optional-tag { font-weight: 400; color: var(--muted-foreground); }
+.qr-receipt { gap: 12px; }
+.qr-receipt-code { font: 700 20px/1.2 monospace; letter-spacing: 1px; color: var(--primary); }
+.qr-receipt-items { width: 100%; list-style: none; padding: 0; margin: 4px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.qr-receipt-items li { display: flex; justify-content: space-between; padding: 8px 0; font-size: 13px; }
+
+.manager-pin-form { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.manager-pin-form input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; text-align: center; letter-spacing: 4px; background: var(--background); }
+.manager-nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.manager-tab { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--sand); font-size: 13px; font-weight: 600; cursor: pointer; color: var(--foreground); }
+.manager-tab.active { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.manager-header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sse-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); background: var(--sand); }
+.sse-badge.live .status-dot { background: #16a34a; }
+.sse-badge.disconnected .status-dot { background: #dc2626; }
+.manager-alert { margin-bottom: 16px; }
+.manager-orders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.manager-ticket { margin-top: 0; background: var(--background); }
+.manager-ticket.pulse-new { animation: ticketPulse 1.2s ease-in-out 4; border-color: var(--primary); }
+@keyframes ticketPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(13, 110, 110, 0); }
+  50% { box-shadow: 0 0 0 6px rgba(13, 110, 110, 0.25); }
+}
+.ticket-time { font-size: 12px; color: var(--muted-foreground); }
+.order-status-pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; background: var(--sand); }
+.order-status-pill.new { background: #dcfce7; color: #166534; }
+.order-status-pill.preparing { background: #fef3c7; color: #92400e; }
+.order-status-pill.served { background: #dbeafe; color: #1e40af; }
+.order-status-pill.paid { background: #e5e7eb; color: #374151; }
+.order-status-pill.cancelled { background: #fee2e2; color: #991b1b; }
+.manager-ticket-text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.55; background: var(--sand); padding: 12px; border-radius: 6px; margin: 12px 0; white-space: pre-wrap; word-break: break-word; border: 1px solid var(--border); }
+.ticket-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ticket-status-btn { padding: 5px 10px; font-size: 11px; font-weight: 600; border-radius: 6px; border: 1px solid var(--border); background: var(--card); cursor: pointer; }
+.ticket-status-btn.current { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); cursor: default; }
+
+.manager-tables-toolbar { flex-wrap: wrap; }
+.manager-table-buttons { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.manager-tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+.manager-table-card { border: 1px solid var(--border); border-radius: 10px; padding: 18px; background: var(--background); display: flex; flex-direction: column; gap: 14px; }
+.manager-table-card.inactive { opacity: 0.72; }
+.manager-table-card.archived { opacity: 0.55; background: var(--sand); }
+.manager-table-card h3 { font-size: 20px; }
+.manager-table-card h3 small { font-size: 13px; color: var(--muted-foreground); font-weight: 500; }
+.manager-table-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.occupancy-pill { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.occupancy-pill.occupied { background: #fef3c7; color: #92400e; }
+.occupancy-pill.free { background: #dcfce7; color: #166534; }
+
+.qr-modal-body { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 8px; }
+.qr-svg-frame { padding: 14px; background: #fff; border: 1px solid var(--border); border-radius: 10px; width: 240px; height: 240px; display: flex; align-items: center; justify-content: center; }
+.qr-svg-frame svg { width: 100%; height: 100%; }
+.qr-download-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+
+.print-sheet-overlay { position: fixed; inset: 0; z-index: 60; background: #fff; overflow: auto; padding: 24px; }
+.print-sheet-toolbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid #e5e7eb; }
+.print-sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.print-qr-card { border: 2px solid #0d6e6e; border-radius: 10px; padding: 18px 14px; text-align: center; background: #fbf7f0; break-inside: avoid; }
+.print-card-brand { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #0b3948; }
+.print-card-table { font-size: 24px; font-weight: 700; color: #0b3948; margin-top: 6px; }
+.print-card-label { font-size: 12px; font-weight: 600; color: #0d6e6e; text-transform: uppercase; margin-top: 2px; }
+.print-card-svg { width: 160px; height: 160px; margin: 12px auto; background: #fff; padding: 8px; border-radius: 6px; }
+.print-card-svg svg { width: 100%; height: 100%; }
+.print-card-cta { font-size: 14px; font-weight: 700; color: #0d6e6e; }
+
+@media(max-width:640px) {
+  .qr-table-pill { order: 3; width: 100%; justify-content: center; }
+  .qr-site-header { flex-wrap: wrap; height: auto; padding: 12px 5%; gap: 10px; }
+  .manager-orders-grid, .manager-tables-grid { grid-template-columns: 1fr; }
+  .print-sheet-grid { grid-template-columns: 1fr; }
+}
+@media print {
+  .no-print { display: none !important; }
+  .print-sheet-overlay { position: static; padding: 0; }
+  .print-sheet-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+}

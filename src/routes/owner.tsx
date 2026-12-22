@@ -1,45 +1,485 @@
-import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
-import { useState, Suspense } from 'react';
-import { useMutation, useQueryClient, useSuspenseQuery, queryOptions } from '@tanstack/react-query';
-import { useServerFn } from '@tanstack/react-start';
-import { LovableMark } from '@lovable.dev/cloud-auth-js/react';
-import { ArrowLeft, LogOut, Plus, RefreshCw, Waves } from 'lucide-react';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, Lock, LogOut, Plus, RefreshCw, Waves } from 'lucide-react';
+import type { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useRestaurantSession } from '@/components/restaurant-session';
-import { supabase } from '@/integrations/supabase/client';
-import { lovable } from '@/integrations/lovable';
-import { getWorkspace, saveMenuItem, updateOrderStatus } from '@/lib/restaurant.functions';
-import { money, type MenuItem } from '@/lib/restaurant';
-import type { z } from 'zod';
-import { menuInput } from '@/lib/restaurant';
+import { menuInput, money, type MenuItem } from '@/lib/restaurant';
+import type { OrderStatus, QrOrderWithItems } from '@/lib/qr-types';
 
 export const Route = createFileRoute('/owner')({
- head: () => ({ meta: [{ title: 'Owner workspace | Maa Hotel & Restaurant' }, { name: 'description', content: 'Manage the restaurant menu and table orders.' }, { name: 'robots', content: 'noindex' }, { property: 'og:title', content: 'Maa owner workspace' }, { property: 'og:description', content: 'Manage your menu and kitchen orders.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }),
- component: OwnerPage,
- errorComponent: ({ reset }) => <main className="service-message"><h1>Workspace could not load</h1><button className="primary-button" onClick={() => { window.location.reload(); reset(); }}>Try again</button><Link to="/">Back to restaurant</Link></main>,
+  head: () => ({
+    meta: [
+      { title: 'Owner workspace | Maa Hotel & Restaurant' },
+      { name: 'description', content: 'Manage the restaurant menu and table orders.' },
+      { name: 'robots', content: 'noindex' },
+      { property: 'og:title', content: 'Maa owner workspace' },
+      { property: 'og:description', content: 'Manage your menu and kitchen orders.' },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary' },
+    ],
+  }),
+  component: OwnerPage,
+  errorComponent: ({ reset }) => (
+    <main className="service-message">
+      <h1>Workspace could not load</h1>
+      <button
+        className="primary-button"
+        onClick={() => {
+          window.location.reload();
+          reset();
+        }}
+      >
+        Try again
+      </button>
+      <Link to="/">Back to restaurant</Link>
+    </main>
+  ),
 });
+
+const emptyDish: z.infer<typeof menuInput> = {
+  name_en: '',
+  name_hi: '',
+  name_or: '',
+  description_en: '',
+  description_hi: '',
+  description_or: '',
+  price_paise: 0,
+  category: 'seafood',
+  image_key: 'fish',
+  vegetarian: false,
+  available: false,
+};
+
 function OwnerPage() {
- const { session, ready } = useRestaurantSession(); const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const queryClient = useQueryClient(); const router = useRouter();
- const signIn = async (provider: 'google' | 'lovable') => { setError(''); setBusy(true); try { const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/owner` }); if (result.error) setError('Sign-in did not finish. Please try again.'); } catch { setError('Sign-in is unavailable. Please try again.'); } finally { setBusy(false); } };
- const signOut = async () => { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); await router.navigate({ to: '/owner', replace: true }); };
- return <div className="owner-page"><header className="owner-header"><Link to="/" className="wordmark"><Waves/><span><strong>MAA</strong><small>OWNER WORKSPACE</small></span></Link>{session ? <Button variant="outline" onClick={() => void signOut()}><LogOut/>Sign out</Button> : <Link to="/" className="text-button"><ArrowLeft size={16}/>Back to restaurant</Link>}</header>
- {!ready ? <main className="service-message"><p>Checking your session…</p></main> : !session ? <main className="owner-login"><Waves size={40}/><span className="eyebrow">FOR THE RESTAURANT TEAM</span><h1>Your kitchen. Your menu.</h1><p>Sign in with the verified email you shared to manage dishes, availability, and customer orders.</p><Button variant="outline" disabled={busy} className="google-button" onClick={() => void signIn('google')}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>Continue with Google</Button><Button variant="outline" className="provider-button" disabled={busy} onClick={() => void signIn('lovable')}><LovableMark/>Continue with Lovable</Button>{error && <p className="form-error" role="alert">{error}</p>}<small>Customers can browse and order without signing in.</small></main> : <Suspense fallback={<main className="service-message">Loading your workspace…</main>}><Workspace/></Suspense>}
- </div>;
+  const [ready, setReady] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/owner/auth')
+      .then(r => r.json() as Promise<{ authenticated: boolean }>)
+      .then(d => {
+        if (!active) return;
+        setAuthenticated(d.authenticated);
+      })
+      .catch(() => {
+        if (active) setAuthenticated(false);
+      })
+      .finally(() => {
+        if (active) setReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const signIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      const res = await fetch('/api/owner/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const payload = (await res.json().catch(() => null)) as {
+        authenticated?: boolean;
+        error?: string;
+      } | null;
+      if (!res.ok || !payload?.authenticated) {
+        setError(payload?.error ?? 'Invalid username or password.');
+        return;
+      }
+      setPassword('');
+      setAuthenticated(true);
+    } catch {
+      setError('Sign-in is unavailable. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const signOut = async () => {
+    await fetch('/api/owner/auth', { method: 'DELETE' });
+    setAuthenticated(false);
+  };
+
+  return (
+    <div className="owner-page">
+      <header className="owner-header">
+        <Link to="/" className="wordmark">
+          <Waves />
+          <span>
+            <strong>MAA</strong>
+            <small>OWNER WORKSPACE</small>
+          </span>
+        </Link>
+        {authenticated ? (
+          <Button variant="outline" onClick={() => void signOut()}>
+            <LogOut />
+            Sign out
+          </Button>
+        ) : (
+          <Link to="/" className="text-button">
+            <ArrowLeft size={16} />
+            Back to restaurant
+          </Link>
+        )}
+      </header>
+
+      {!ready ? (
+        <main className="service-message">
+          <p>Checking your session…</p>
+        </main>
+      ) : !authenticated ? (
+        <main className="owner-login">
+          <Lock size={38} />
+          <span className="eyebrow">FOR THE RESTAURANT TEAM</span>
+          <h1>Owner Sign In</h1>
+          <p>Sign in with your predefined owner username and password to manage dishes and orders.</p>
+          <form className="qr-gate-form" style={{ width: '100%', textAlign: 'left' }} onSubmit={signIn}>
+            <label>
+              Username
+              <input
+                required
+                autoFocus
+                autoComplete="username"
+                placeholder="Enter username"
+                value={username}
+                onChange={e => setUsername(e.target.value)}
+              />
+            </label>
+            <label>
+              Password
+              <input
+                type="password"
+                required
+                autoComplete="current-password"
+                placeholder="Enter password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+              />
+            </label>
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
+            <Button type="submit" disabled={busy} style={{ width: '100%', height: '42px' }}>
+              {busy ? 'Signing in…' : 'Sign in'}
+            </Button>
+          </form>
+          <small>Customers can browse and order without signing in.</small>
+        </main>
+      ) : (
+        <Workspace onUnauthorized={() => setAuthenticated(false)} />
+      )}
+    </div>
+  );
 }
-const emptyDish: z.infer<typeof menuInput> = { name_en: '', name_hi: '', name_or: '', description_en: '', description_hi: '', description_or: '', price_paise: 0, category: 'seafood', image_key: 'fish', vegetarian: false, available: false };
-function Workspace() {
- const fetchWorkspace = useServerFn(getWorkspace); const { data } = useSuspenseQuery(queryOptions({ queryKey: ['workspace'], queryFn: () => fetchWorkspace() })); const queryClient = useQueryClient();
- const [dish, setDish] = useState(emptyDish); const [editing, setEditing] = useState(false); const [price, setPrice] = useState('');
- const saveFn = useServerFn(saveMenuItem); const statusFn = useServerFn(updateOrderStatus);
- const refresh = () => { void queryClient.invalidateQueries({ queryKey: ['workspace'] }); void queryClient.invalidateQueries({ queryKey: ['menu'] }); };
- const save = useMutation({ mutationFn: saveFn, onSuccess: () => { refresh(); setEditing(false); setDish(emptyDish); setPrice(''); } });
- const status = useMutation({ mutationFn: statusFn, onSuccess: refresh });
- const edit = (item: MenuItem) => { setDish(menuInput.parse(item)); setPrice(String(item.price_paise / 100)); setEditing(true); save.reset(); };
- if (!data.allowed) return <main className="service-message"><h1>Owner access only</h1><p>Please sign in with the verified restaurant-owner email you shared.</p><Link to="/">Browse the customer menu</Link></main>;
- return <main className="workspace"><div className="workspace-heading"><div><span className="eyebrow">WELCOME TO YOUR RESTAURANT</span><h1>Let’s serve something good.</h1><p>Only dishes marked available appear on the customer menu.</p></div><Button variant="outline" onClick={refresh}><RefreshCw/>Refresh orders</Button></div>
- <div className="workspace-columns"><section className="workspace-panel"><div className="panel-title"><h2>Your menu <small>({data.items.length})</small></h2><Button onClick={() => { setDish(emptyDish); setPrice(''); setEditing(true); save.reset(); }}><Plus/>Add dish</Button></div>
- {editing && <form className="dish-form" onSubmit={e => { e.preventDefault(); save.mutate({ data: { ...dish, price_paise: Math.round(Number(price) * 100) } }); }}><h3>{dish.id ? 'Edit dish' : 'New dish'}</h3>{(['en','hi','or'] as const).map((language) => <label key={language}>Name · {language === 'en' ? 'English' : language === 'hi' ? 'Hindi' : 'Odia'}<input required={language === 'en'} maxLength={120} value={dish[`name_${language}`]} onChange={e => setDish(d => ({ ...d, [`name_${language}`]: e.target.value }))}/></label>)}<label>Description · English<textarea maxLength={500} value={dish.description_en} onChange={e => setDish(d => ({ ...d, description_en: e.target.value }))}/></label><label>Description · Hindi<textarea maxLength={500} value={dish.description_hi} onChange={e => setDish(d => ({ ...d, description_hi: e.target.value }))}/></label><label>Description · Odia<textarea maxLength={500} value={dish.description_or} onChange={e => setDish(d => ({ ...d, description_or: e.target.value }))}/></label><label>Price (₹)<input required type="number" min="0.01" max="10000" step="0.01" value={price} onChange={e => setPrice(e.target.value)}/></label><label>Category</label><Select value={dish.category} onValueChange={v => setDish(d => ({ ...d, category: menuInput.shape.category.parse(v) }))}><SelectTrigger aria-label="Dish category"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="seafood">Seafood</SelectItem><SelectItem value="odia">Odia favourites</SelectItem><SelectItem value="vegetarian">Vegetarian</SelectItem><SelectItem value="drinks">Drinks</SelectItem></SelectContent></Select><label className="spaced-label">Illustrative photo</label><Select value={dish.image_key} onValueChange={v => setDish(d => ({ ...d, image_key: menuInput.shape.image_key.parse(v) }))}><SelectTrigger aria-label="Dish photo"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="fish">Pomfret fry</SelectItem><SelectItem value="prawn">Prawn curry</SelectItem><SelectItem value="thali">Odia thali</SelectItem></SelectContent></Select><label className="checkbox-label"><input type="checkbox" checked={dish.vegetarian} onChange={e => setDish(d => ({ ...d, vegetarian: e.target.checked }))}/>Vegetarian</label><label className="checkbox-label"><input type="checkbox" checked={dish.available} onChange={e => setDish(d => ({ ...d, available: e.target.checked }))}/>Available to order now</label><p className="menu-footnote">Confirm names and prices before making a dish available. Empty translations use English.</p>{save.isError && <p className="form-error" role="alert">{save.error.message}</p>}<div className="form-actions"><Button disabled={save.isPending} type="submit">{save.isPending ? 'Saving…' : 'Save dish'}</Button><Button variant="outline" type="button" onClick={() => setEditing(false)}>Cancel</Button></div></form>}
- {data.items.length === 0 && !editing && <p className="panel-empty">Add your first real dish. Until then, customers see a clearly marked sample menu.</p>}{data.items.map(item => <div className="owner-dish" key={item.id}><div><strong>{item.name_en}</strong><p>{money(item.price_paise)} · {item.available ? 'Available' : 'Unavailable'}</p></div><Button variant="outline" onClick={() => edit(item)}>Edit</Button></div>)}</section>
- <section className="workspace-panel"><h2>Kitchen orders</h2><p className="menu-footnote">Latest 100 orders. Use Refresh orders to see new arrivals.</p>{data.orders.length === 0 && <p className="panel-empty">New customer orders will appear here.</p>}{status.isError && <p className="form-error" role="alert">{status.error.message}</p>}{data.orders.map(order => <article className="kitchen-order" key={order.id}><div className="panel-title"><h3>Table {order.table_number}</h3><strong>{money(order.total_paise)}</strong></div><small>{order.order_code}</small><p>{order.customer_name || 'Guest'} · {new Date(order.created_at).toLocaleString()}</p><ul>{Array.isArray(order.items) && order.items.map((value, i) => typeof value === 'object' && value !== null && !Array.isArray(value) ? <li key={i}>{String(value['quantity'])} × {String(value['name'])}</li> : null)}</ul>{order.notes && <p>Kitchen note: {order.notes}</p>}<Select value={order.status} disabled={status.isPending} onValueChange={v => status.mutate({ data: { id: order.id, status: v as 'new' | 'preparing' | 'ready' | 'served' | 'cancelled' } })}><SelectTrigger aria-label={`Status for table ${order.table_number} order ${order.order_code}`}><SelectValue/></SelectTrigger><SelectContent>{['new','preparing','ready','served','cancelled'].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent></Select></article>)}</section></div></main>;
+
+function Workspace({ onUnauthorized }: { onUnauthorized: () => void }) {
+  const [items, setItems] = useState<MenuItem[]>([]);
+  const [orders, setOrders] = useState<QrOrderWithItems[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dish, setDish] = useState(emptyDish);
+  const [editing, setEditing] = useState(false);
+  const [price, setPrice] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+
+  const loadWorkspace = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/owner/workspace');
+      if (res.status === 401) {
+        onUnauthorized();
+        return;
+      }
+      if (!res.ok) return;
+      const data = (await res.json()) as { items: MenuItem[]; orders: QrOrderWithItems[] };
+      setItems(data.items);
+      setOrders(data.orders);
+    } finally {
+      setLoading(false);
+    }
+  }, [onUnauthorized]);
+
+  useEffect(() => {
+    void loadWorkspace();
+  }, [loadWorkspace]);
+
+  const edit = (item: MenuItem) => {
+    const parsedImageKey = (['fish', 'prawn', 'thali'].includes(item.image_key)
+      ? item.image_key
+      : 'thali') as 'fish' | 'prawn' | 'thali';
+    const parsedCategory = (['seafood', 'odia', 'vegetarian', 'drinks'].includes(item.category)
+      ? item.category
+      : 'odia') as 'seafood' | 'odia' | 'vegetarian' | 'drinks';
+    setDish({
+      id: item.id,
+      name_en: item.name_en,
+      name_hi: item.name_hi,
+      name_or: item.name_or,
+      description_en: item.description_en,
+      description_hi: item.description_hi,
+      description_or: item.description_or,
+      price_paise: item.price_paise,
+      category: parsedCategory,
+      image_key: parsedImageKey,
+      vegetarian: item.vegetarian,
+      available: item.available,
+    });
+    setPrice(String(item.price_paise / 100));
+    setSaveError('');
+    setEditing(true);
+  };
+
+  const handleSaveDish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setSaveError('');
+    try {
+      const res = await fetch('/api/owner/menu', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...dish,
+          price_paise: Math.round(Number(price) * 100),
+        }),
+      });
+      if (res.status === 401) {
+        onUnauthorized();
+        return;
+      }
+      const payload = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        setSaveError(payload?.error ?? 'The dish could not be saved.');
+        return;
+      }
+      setEditing(false);
+      setDish(emptyDish);
+      setPrice('');
+      await loadWorkspace();
+    } catch {
+      setSaveError('Network error while saving dish.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <main className="workspace">
+      <div className="workspace-heading">
+        <div>
+          <span className="eyebrow">WELCOME TO YOUR RESTAURANT</span>
+          <h1>Let’s serve something good.</h1>
+          <p>Only dishes marked available appear on the customer menu.</p>
+        </div>
+        <div className="manager-table-buttons">
+          <Link to="/manager" className="text-button">
+            Open Live Manager &amp; Table QRs
+          </Link>
+          <Button variant="outline" onClick={() => void loadWorkspace()} disabled={loading}>
+            <RefreshCw />
+            Refresh
+          </Button>
+        </div>
+      </div>
+
+      <div className="workspace-columns">
+        <section className="workspace-panel">
+          <div className="panel-title">
+            <h2>
+              Your menu <small>({items.length})</small>
+            </h2>
+            <Button
+              onClick={() => {
+                setDish(emptyDish);
+                setPrice('');
+                setSaveError('');
+                setEditing(true);
+              }}
+            >
+              <Plus />
+              Add dish
+            </Button>
+          </div>
+
+          {editing && (
+            <form className="dish-form" onSubmit={handleSaveDish}>
+              <h3>{dish.id ? 'Edit dish' : 'New dish'}</h3>
+              {(['en', 'hi', 'or'] as const).map(language => (
+                <label key={language}>
+                  Name · {language === 'en' ? 'English' : language === 'hi' ? 'Hindi' : 'Odia'}
+                  <input
+                    required={language === 'en'}
+                    maxLength={120}
+                    value={dish[`name_${language}`]}
+                    onChange={e => setDish(d => ({ ...d, [`name_${language}`]: e.target.value }))}
+                  />
+                </label>
+              ))}
+              <label>
+                Description · English
+                <textarea
+                  maxLength={500}
+                  value={dish.description_en}
+                  onChange={e => setDish(d => ({ ...d, description_en: e.target.value }))}
+                />
+              </label>
+              <label>
+                Description · Hindi
+                <textarea
+                  maxLength={500}
+                  value={dish.description_hi}
+                  onChange={e => setDish(d => ({ ...d, description_hi: e.target.value }))}
+                />
+              </label>
+              <label>
+                Description · Odia
+                <textarea
+                  maxLength={500}
+                  value={dish.description_or}
+                  onChange={e => setDish(d => ({ ...d, description_or: e.target.value }))}
+                />
+              </label>
+              <label>
+                Price (₹)
+                <input
+                  required
+                  type="number"
+                  min="0.01"
+                  max="10000"
+                  step="0.01"
+                  value={price}
+                  onChange={e => setPrice(e.target.value)}
+                />
+              </label>
+              <label>Category</label>
+              <Select
+                value={dish.category}
+                onValueChange={v =>
+                  setDish(d => ({ ...d, category: menuInput.shape.category.parse(v) }))
+                }
+              >
+                <SelectTrigger aria-label="Dish category">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="seafood">Seafood</SelectItem>
+                  <SelectItem value="odia">Odia favourites</SelectItem>
+                  <SelectItem value="vegetarian">Vegetarian</SelectItem>
+                  <SelectItem value="drinks">Drinks</SelectItem>
+                </SelectContent>
+              </Select>
+              <label className="spaced-label">Illustrative photo</label>
+              <Select
+                value={dish.image_key}
+                onValueChange={v =>
+                  setDish(d => ({ ...d, image_key: menuInput.shape.image_key.parse(v) }))
+                }
+              >
+                <SelectTrigger aria-label="Dish photo">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="fish">Pomfret fry</SelectItem>
+                  <SelectItem value="prawn">Prawn curry</SelectItem>
+                  <SelectItem value="thali">Odia thali</SelectItem>
+                </SelectContent>
+              </Select>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={dish.vegetarian}
+                  onChange={e => setDish(d => ({ ...d, vegetarian: e.target.checked }))}
+                />
+                Vegetarian
+              </label>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={dish.available}
+                  onChange={e => setDish(d => ({ ...d, available: e.target.checked }))}
+                />
+                Available to order now
+              </label>
+              <p className="menu-footnote">
+                Confirm names and prices before making a dish available. Empty translations use English.
+              </p>
+              {saveError && (
+                <p className="form-error" role="alert">
+                  {saveError}
+                </p>
+              )}
+              <div className="form-actions">
+                <Button disabled={saving} type="submit">
+                  {saving ? 'Saving…' : 'Save dish'}
+                </Button>
+                <Button variant="outline" type="button" onClick={() => setEditing(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          )}
+
+          {items.length === 0 && !editing && (
+            <p className="panel-empty">
+              Add your first real dish. Until then, customers see a clearly marked sample menu.
+            </p>
+          )}
+          {items.map(item => (
+            <div className="owner-dish" key={item.id}>
+              <div>
+                <strong>{item.name_en}</strong>
+                <p>
+                  {money(item.price_paise)} · {item.available ? 'Available' : 'Unavailable'}
+                </p>
+              </div>
+              <Button variant="outline" onClick={() => edit(item)}>
+                Edit
+              </Button>
+            </div>
+          ))}
+        </section>
+
+        <section className="workspace-panel">
+          <h2>Kitchen orders</h2>
+          <p className="menu-footnote">
+            Latest 100 QR table orders. For real-time SSE + chimes, use <Link to="/manager">/manager</Link>.
+          </p>
+          {orders.length === 0 && (
+            <p className="panel-empty">New customer orders will appear here.</p>
+          )}
+          {orders.map(order => (
+            <article className="kitchen-order" key={order.id}>
+              <div className="panel-title">
+                <h3>Table {order.table_number}</h3>
+                <strong>{money(order.total_paise)}</strong>
+              </div>
+              <small>{order.order_code}</small>
+              <p>
+                {order.customer_name || 'Guest'} · {new Date(order.created_at).toLocaleString()}
+              </p>
+              <ul>
+                {order.items.map(line => (
+                  <li key={line.id}>
+                    {line.quantity} × {line.item_name}
+                  </li>
+                ))}
+              </ul>
+              <small>Status: {order.status as OrderStatus}</small>
+            </article>
+          ))}
+        </section>
+      </div>
+    </main>
+  );
 }
