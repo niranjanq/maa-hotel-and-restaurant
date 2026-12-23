@@ -1,12 +1,28 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { isManagerAuthenticated, unauthorizedManagerResponse } from '@/lib/manager-auth.server';
+import { getOrderByIdWithToken, getSessionByToken } from '@/lib/neon-db.server';
 import { subscribeOrderEvents } from '@/lib/qr-events.server';
 
 export const Route = createFileRoute('/api/orders/stream')({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        if (!isManagerAuthenticated(request)) return unauthorizedManagerResponse();
+        const url = new URL(request.url);
+        const scopedOrderId = url.searchParams.get('orderId')?.trim() || '';
+        const scopedToken = url.searchParams.get('token')?.trim() || '';
+        const sessionToken = url.searchParams.get('sessionToken')?.trim() || '';
+
+        let scopedSessionId = '';
+        if (sessionToken) {
+          const sess = await getSessionByToken(sessionToken);
+          if (!sess) return unauthorizedManagerResponse();
+          scopedSessionId = sess.id;
+        } else if (scopedOrderId && scopedToken) {
+          const order = await getOrderByIdWithToken(scopedOrderId, scopedToken);
+          if (!order) return unauthorizedManagerResponse();
+        } else if (!isManagerAuthenticated(request)) {
+          return unauthorizedManagerResponse();
+        }
 
         const encoder = new TextEncoder();
         let cleanup: (() => void) | undefined;
@@ -20,6 +36,14 @@ export const Route = createFileRoute('/api/orders/stream')({
             send(`event: connected\ndata: ${JSON.stringify({ ok: true })}\n\n`);
 
             const unsubscribe = subscribeOrderEvents(event => {
+              if (event.type === 'session.closed') {
+                if (scopedSessionId && event.sessionId !== scopedSessionId) return;
+                if (scopedOrderId) return;
+                send(`event: session.closed\ndata: ${JSON.stringify({ sessionId: event.sessionId })}\n\n`);
+                return;
+              }
+              if (scopedSessionId && event.order.session_id !== scopedSessionId) return;
+              if (scopedOrderId && event.order.id !== scopedOrderId) return;
               send(`event: ${event.type}\ndata: ${JSON.stringify(event.order)}\n\n`);
             });
 

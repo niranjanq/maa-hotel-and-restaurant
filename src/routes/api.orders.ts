@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import { isManagerAuthenticated, unauthorizedManagerResponse } from '@/lib/manager-auth.server';
 import { publishOrderEvent } from '@/lib/qr-events.server';
-import { createQrOrder, listQrOrders, OrderValidationError } from '@/lib/qr-store.server';
+import { createQrOrder, listQrOrders, OrderValidationError } from '@/lib/neon-db.server';
 
 const createOrderSchema = z.object({
   qr_slug: z.string().trim().min(1).max(64),
@@ -14,10 +14,11 @@ const createOrderSchema = z.object({
     .optional()
     .default('')
     .refine(val => val === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), 'Please enter a valid email address.'),
+  source: z.enum(['QR', 'WEBSITE']).optional(),
   items: z
     .array(
       z.object({
-        menu_item_id: z.string().trim().min(1).max(120),
+        menu_item_id: z.string().uuid('Invalid dish ID.'),
         quantity: z.number().int().min(1).max(20),
       }),
     )
@@ -30,7 +31,8 @@ export const Route = createFileRoute('/api/orders')({
     handlers: {
       GET: async ({ request }) => {
         if (!isManagerAuthenticated(request)) return unauthorizedManagerResponse();
-        return Response.json({ orders: listQrOrders() });
+        const orders = await listQrOrders();
+        return Response.json({ orders });
       },
       POST: async ({ request }) => {
         const body = await request.json().catch(() => null);
@@ -42,9 +44,12 @@ export const Route = createFileRoute('/api/orders')({
           );
         }
         try {
-          const order = await createQrOrder(parsed.data);
+          const { order, session } = await createQrOrder(parsed.data);
           publishOrderEvent({ type: 'order.created', order });
-          return Response.json({ order }, { status: 201 });
+          return Response.json(
+            { order, tracking_token: order.tracking_token ?? '', session },
+            { status: 201 },
+          );
         } catch (err) {
           if (err instanceof OrderValidationError) {
             return Response.json({ error: err.message }, { status: err.status });

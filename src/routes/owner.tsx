@@ -461,8 +461,8 @@ function Workspace({ onUnauthorized }: { onUnauthorized: () => void }) {
           {orders.map(order => (
             <article className="kitchen-order" key={order.id}>
               <div className="panel-title">
-                <h3>Table {order.table_number}</h3>
-                <strong>{money(order.total_paise)}</strong>
+                <h3>Table {order.table_number_snapshot}</h3>
+                <strong>{money(order.total_amount)}</strong>
               </div>
               <small>{order.order_code}</small>
               <p>
@@ -471,7 +471,7 @@ function Workspace({ onUnauthorized }: { onUnauthorized: () => void }) {
               <ul>
                 {order.items.map(line => (
                   <li key={line.id}>
-                    {line.quantity} × {line.item_name}
+                    {line.quantity} × {line.item_name_snapshot}
                   </li>
                 ))}
               </ul>

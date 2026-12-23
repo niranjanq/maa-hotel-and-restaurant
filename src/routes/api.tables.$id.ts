@@ -6,7 +6,7 @@ import {
   TableConflictError,
   TableNotFoundError,
   updateTable,
-} from '@/lib/qr-store.server';
+} from '@/lib/neon-db.server';
 
 const patchTableSchema = z.object({
   table_number: z.number().int().min(1).max(999).optional(),
@@ -29,7 +29,7 @@ export const Route = createFileRoute('/api/tables/$id')({
           );
         }
         try {
-          const table = updateTable(params.id, parsed.data);
+          const table = await updateTable(params.id, parsed.data);
           return Response.json({ table });
         } catch (err) {
           if (err instanceof TableNotFoundError) {
@@ -44,7 +44,7 @@ export const Route = createFileRoute('/api/tables/$id')({
       DELETE: async ({ request, params }) => {
         if (!isManagerAuthenticated(request)) return unauthorizedManagerResponse();
         try {
-          softDeleteTable(params.id);
+          await softDeleteTable(params.id);
           return Response.json({ deleted: true });
         } catch (err) {
           if (err instanceof TableNotFoundError) {

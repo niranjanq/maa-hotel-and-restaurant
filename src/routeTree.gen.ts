@@ -12,17 +12,29 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ManagerRouteImport } from './routes/manager'
 import { Route as OwnerRouteImport } from './routes/owner'
+import { Route as ApiGalleryRouteImport } from './routes/api.gallery'
+import { Route as ApiMenuRouteImport } from './routes/api.menu'
 import { Route as ApiOrdersRouteImport } from './routes/api.orders'
+import { Route as ApiReviewsRouteImport } from './routes/api.reviews'
+import { Route as ApiTableProfileRouteImport } from './routes/api.table-profile'
+import { Route as ApiTableSessionsRouteImport } from './routes/api.table-sessions'
 import { Route as ApiTablesRouteImport } from './routes/api.tables'
 import { Route as TQrSlugRouteImport } from './routes/t.$qrSlug'
 import { Route as ApiManagerAuthRouteImport } from './routes/api.manager.auth'
+import { Route as ApiManagerRealtimeRouteImport } from './routes/api.manager.realtime'
 import { Route as ApiOrdersIdRouteImport } from './routes/api.orders.$id'
+import { Route as ApiOrdersSettleTableRouteImport } from './routes/api.orders.settle-table'
 import { Route as ApiOrdersStreamRouteImport } from './routes/api.orders.stream'
 import { Route as ApiOwnerAuthRouteImport } from './routes/api.owner.auth'
 import { Route as ApiOwnerMenuRouteImport } from './routes/api.owner.menu'
 import { Route as ApiOwnerWorkspaceRouteImport } from './routes/api.owner.workspace'
+import { Route as ApiSessionRealtimeRouteImport } from './routes/api.session.realtime'
+import { Route as ApiStorageLocalUploadRouteImport } from './routes/api.storage.local-upload'
+import { Route as ApiStoragePresignRouteImport } from './routes/api.storage.presign'
 import { Route as ApiTQrSlugRouteImport } from './routes/api.t.$qrSlug'
 import { Route as ApiTablesIdRouteImport } from './routes/api.tables.$id'
+import { Route as ApiOrdersIdRealtimeRouteImport } from './routes/api.orders.$id.realtime'
+import { Route as ApiOrdersIdStatusRouteImport } from './routes/api.orders.$id.status'
 import { Route as ApiTablesIdRotateQrRouteImport } from './routes/api.tables.$id.rotate-qr'
 
 const IndexRoute = IndexRouteImport.update({
@@ -40,9 +52,34 @@ const OwnerRoute = OwnerRouteImport.update({
   path: '/owner',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGalleryRoute = ApiGalleryRouteImport.update({
+  id: '/api/gallery',
+  path: '/api/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMenuRoute = ApiMenuRouteImport.update({
+  id: '/api/menu',
+  path: '/api/menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOrdersRoute = ApiOrdersRouteImport.update({
   id: '/api/orders',
   path: '/api/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReviewsRoute = ApiReviewsRouteImport.update({
+  id: '/api/reviews',
+  path: '/api/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTableProfileRoute = ApiTableProfileRouteImport.update({
+  id: '/api/table-profile',
+  path: '/api/table-profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTableSessionsRoute = ApiTableSessionsRouteImport.update({
+  id: '/api/table-sessions',
+  path: '/api/table-sessions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTablesRoute = ApiTablesRouteImport.update({
@@ -60,9 +97,19 @@ const ApiManagerAuthRoute = ApiManagerAuthRouteImport.update({
   path: '/api/manager/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiManagerRealtimeRoute = ApiManagerRealtimeRouteImport.update({
+  id: '/api/manager/realtime',
+  path: '/api/manager/realtime',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOrdersIdRoute = ApiOrdersIdRouteImport.update({
   id: '/$id',
   path: '/$id',
+  getParentRoute: () => ApiOrdersRoute,
+} as any)
+const ApiOrdersSettleTableRoute = ApiOrdersSettleTableRouteImport.update({
+  id: '/settle-table',
+  path: '/settle-table',
   getParentRoute: () => ApiOrdersRoute,
 } as any)
 const ApiOrdersStreamRoute = ApiOrdersStreamRouteImport.update({
@@ -85,6 +132,21 @@ const ApiOwnerWorkspaceRoute = ApiOwnerWorkspaceRouteImport.update({
   path: '/api/owner/workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSessionRealtimeRoute = ApiSessionRealtimeRouteImport.update({
+  id: '/api/session/realtime',
+  path: '/api/session/realtime',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStorageLocalUploadRoute = ApiStorageLocalUploadRouteImport.update({
+  id: '/api/storage/local-upload',
+  path: '/api/storage/local-upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStoragePresignRoute = ApiStoragePresignRouteImport.update({
+  id: '/api/storage/presign',
+  path: '/api/storage/presign',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTQrSlugRoute = ApiTQrSlugRouteImport.update({
   id: '/api/t/$qrSlug',
   path: '/api/t/$qrSlug',
@@ -94,6 +156,16 @@ const ApiTablesIdRoute = ApiTablesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => ApiTablesRoute,
+} as any)
+const ApiOrdersIdRealtimeRoute = ApiOrdersIdRealtimeRouteImport.update({
+  id: '/realtime',
+  path: '/realtime',
+  getParentRoute: () => ApiOrdersIdRoute,
+} as any)
+const ApiOrdersIdStatusRoute = ApiOrdersIdStatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => ApiOrdersIdRoute,
 } as any)
 const ApiTablesIdRotateQrRoute = ApiTablesIdRotateQrRouteImport.update({
   id: '/rotate-qr',
@@ -105,34 +177,58 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/manager': typeof ManagerRoute
   '/owner': typeof OwnerRoute
+  '/api/gallery': typeof ApiGalleryRoute
+  '/api/menu': typeof ApiMenuRoute
   '/api/orders': typeof ApiOrdersRouteWithChildren
+  '/api/reviews': typeof ApiReviewsRoute
+  '/api/table-profile': typeof ApiTableProfileRoute
+  '/api/table-sessions': typeof ApiTableSessionsRoute
   '/api/tables': typeof ApiTablesRouteWithChildren
   '/t/$qrSlug': typeof TQrSlugRoute
   '/api/manager/auth': typeof ApiManagerAuthRoute
-  '/api/orders/$id': typeof ApiOrdersIdRoute
+  '/api/manager/realtime': typeof ApiManagerRealtimeRoute
+  '/api/orders/$id': typeof ApiOrdersIdRouteWithChildren
+  '/api/orders/settle-table': typeof ApiOrdersSettleTableRoute
   '/api/orders/stream': typeof ApiOrdersStreamRoute
   '/api/owner/auth': typeof ApiOwnerAuthRoute
   '/api/owner/menu': typeof ApiOwnerMenuRoute
   '/api/owner/workspace': typeof ApiOwnerWorkspaceRoute
+  '/api/session/realtime': typeof ApiSessionRealtimeRoute
+  '/api/storage/local-upload': typeof ApiStorageLocalUploadRoute
+  '/api/storage/presign': typeof ApiStoragePresignRoute
   '/api/t/$qrSlug': typeof ApiTQrSlugRoute
   '/api/tables/$id': typeof ApiTablesIdRouteWithChildren
+  '/api/orders/$id/realtime': typeof ApiOrdersIdRealtimeRoute
+  '/api/orders/$id/status': typeof ApiOrdersIdStatusRoute
   '/api/tables/$id/rotate-qr': typeof ApiTablesIdRotateQrRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/manager': typeof ManagerRoute
   '/owner': typeof OwnerRoute
+  '/api/gallery': typeof ApiGalleryRoute
+  '/api/menu': typeof ApiMenuRoute
   '/api/orders': typeof ApiOrdersRouteWithChildren
+  '/api/reviews': typeof ApiReviewsRoute
+  '/api/table-profile': typeof ApiTableProfileRoute
+  '/api/table-sessions': typeof ApiTableSessionsRoute
   '/api/tables': typeof ApiTablesRouteWithChildren
   '/t/$qrSlug': typeof TQrSlugRoute
   '/api/manager/auth': typeof ApiManagerAuthRoute
-  '/api/orders/$id': typeof ApiOrdersIdRoute
+  '/api/manager/realtime': typeof ApiManagerRealtimeRoute
+  '/api/orders/$id': typeof ApiOrdersIdRouteWithChildren
+  '/api/orders/settle-table': typeof ApiOrdersSettleTableRoute
   '/api/orders/stream': typeof ApiOrdersStreamRoute
   '/api/owner/auth': typeof ApiOwnerAuthRoute
   '/api/owner/menu': typeof ApiOwnerMenuRoute
   '/api/owner/workspace': typeof ApiOwnerWorkspaceRoute
+  '/api/session/realtime': typeof ApiSessionRealtimeRoute
+  '/api/storage/local-upload': typeof ApiStorageLocalUploadRoute
+  '/api/storage/presign': typeof ApiStoragePresignRoute
   '/api/t/$qrSlug': typeof ApiTQrSlugRoute
   '/api/tables/$id': typeof ApiTablesIdRouteWithChildren
+  '/api/orders/$id/realtime': typeof ApiOrdersIdRealtimeRoute
+  '/api/orders/$id/status': typeof ApiOrdersIdStatusRoute
   '/api/tables/$id/rotate-qr': typeof ApiTablesIdRotateQrRoute
 }
 export interface FileRoutesById {
@@ -140,17 +236,29 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/manager': typeof ManagerRoute
   '/owner': typeof OwnerRoute
+  '/api/gallery': typeof ApiGalleryRoute
+  '/api/menu': typeof ApiMenuRoute
   '/api/orders': typeof ApiOrdersRouteWithChildren
+  '/api/reviews': typeof ApiReviewsRoute
+  '/api/table-profile': typeof ApiTableProfileRoute
+  '/api/table-sessions': typeof ApiTableSessionsRoute
   '/api/tables': typeof ApiTablesRouteWithChildren
   '/t/$qrSlug': typeof TQrSlugRoute
   '/api/manager/auth': typeof ApiManagerAuthRoute
-  '/api/orders/$id': typeof ApiOrdersIdRoute
+  '/api/manager/realtime': typeof ApiManagerRealtimeRoute
+  '/api/orders/$id': typeof ApiOrdersIdRouteWithChildren
+  '/api/orders/settle-table': typeof ApiOrdersSettleTableRoute
   '/api/orders/stream': typeof ApiOrdersStreamRoute
   '/api/owner/auth': typeof ApiOwnerAuthRoute
   '/api/owner/menu': typeof ApiOwnerMenuRoute
   '/api/owner/workspace': typeof ApiOwnerWorkspaceRoute
+  '/api/session/realtime': typeof ApiSessionRealtimeRoute
+  '/api/storage/local-upload': typeof ApiStorageLocalUploadRoute
+  '/api/storage/presign': typeof ApiStoragePresignRoute
   '/api/t/$qrSlug': typeof ApiTQrSlugRoute
   '/api/tables/$id': typeof ApiTablesIdRouteWithChildren
+  '/api/orders/$id/realtime': typeof ApiOrdersIdRealtimeRoute
+  '/api/orders/$id/status': typeof ApiOrdersIdStatusRoute
   '/api/tables/$id/rotate-qr': typeof ApiTablesIdRotateQrRoute
 }
 export interface FileRouteTypes {
@@ -159,51 +267,87 @@ export interface FileRouteTypes {
     | '/'
     | '/manager'
     | '/owner'
+    | '/api/gallery'
+    | '/api/menu'
     | '/api/orders'
+    | '/api/reviews'
+    | '/api/table-profile'
+    | '/api/table-sessions'
     | '/api/tables'
     | '/t/$qrSlug'
     | '/api/manager/auth'
+    | '/api/manager/realtime'
     | '/api/orders/$id'
+    | '/api/orders/settle-table'
     | '/api/orders/stream'
     | '/api/owner/auth'
     | '/api/owner/menu'
     | '/api/owner/workspace'
+    | '/api/session/realtime'
+    | '/api/storage/local-upload'
+    | '/api/storage/presign'
     | '/api/t/$qrSlug'
     | '/api/tables/$id'
+    | '/api/orders/$id/realtime'
+    | '/api/orders/$id/status'
     | '/api/tables/$id/rotate-qr'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/manager'
     | '/owner'
+    | '/api/gallery'
+    | '/api/menu'
     | '/api/orders'
+    | '/api/reviews'
+    | '/api/table-profile'
+    | '/api/table-sessions'
     | '/api/tables'
     | '/t/$qrSlug'
     | '/api/manager/auth'
+    | '/api/manager/realtime'
     | '/api/orders/$id'
+    | '/api/orders/settle-table'
     | '/api/orders/stream'
     | '/api/owner/auth'
     | '/api/owner/menu'
     | '/api/owner/workspace'
+    | '/api/session/realtime'
+    | '/api/storage/local-upload'
+    | '/api/storage/presign'
     | '/api/t/$qrSlug'
     | '/api/tables/$id'
+    | '/api/orders/$id/realtime'
+    | '/api/orders/$id/status'
     | '/api/tables/$id/rotate-qr'
   id:
     | '__root__'
     | '/'
     | '/manager'
     | '/owner'
+    | '/api/gallery'
+    | '/api/menu'
     | '/api/orders'
+    | '/api/reviews'
+    | '/api/table-profile'
+    | '/api/table-sessions'
     | '/api/tables'
     | '/t/$qrSlug'
     | '/api/manager/auth'
+    | '/api/manager/realtime'
     | '/api/orders/$id'
+    | '/api/orders/settle-table'
     | '/api/orders/stream'
     | '/api/owner/auth'
     | '/api/owner/menu'
     | '/api/owner/workspace'
+    | '/api/session/realtime'
+    | '/api/storage/local-upload'
+    | '/api/storage/presign'
     | '/api/t/$qrSlug'
     | '/api/tables/$id'
+    | '/api/orders/$id/realtime'
+    | '/api/orders/$id/status'
     | '/api/tables/$id/rotate-qr'
   fileRoutesById: FileRoutesById
 }
@@ -211,13 +355,22 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ManagerRoute: typeof ManagerRoute
   OwnerRoute: typeof OwnerRoute
+  ApiGalleryRoute: typeof ApiGalleryRoute
+  ApiMenuRoute: typeof ApiMenuRoute
   ApiOrdersRoute: typeof ApiOrdersRouteWithChildren
+  ApiReviewsRoute: typeof ApiReviewsRoute
+  ApiTableProfileRoute: typeof ApiTableProfileRoute
+  ApiTableSessionsRoute: typeof ApiTableSessionsRoute
   ApiTablesRoute: typeof ApiTablesRouteWithChildren
   TQrSlugRoute: typeof TQrSlugRoute
   ApiManagerAuthRoute: typeof ApiManagerAuthRoute
+  ApiManagerRealtimeRoute: typeof ApiManagerRealtimeRoute
   ApiOwnerAuthRoute: typeof ApiOwnerAuthRoute
   ApiOwnerMenuRoute: typeof ApiOwnerMenuRoute
   ApiOwnerWorkspaceRoute: typeof ApiOwnerWorkspaceRoute
+  ApiSessionRealtimeRoute: typeof ApiSessionRealtimeRoute
+  ApiStorageLocalUploadRoute: typeof ApiStorageLocalUploadRoute
+  ApiStoragePresignRoute: typeof ApiStoragePresignRoute
   ApiTQrSlugRoute: typeof ApiTQrSlugRoute
 }
 
@@ -244,11 +397,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/gallery': {
+      id: '/api/gallery'
+      path: '/api/gallery'
+      fullPath: '/api/gallery'
+      preLoaderRoute: typeof ApiGalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/menu': {
+      id: '/api/menu'
+      path: '/api/menu'
+      fullPath: '/api/menu'
+      preLoaderRoute: typeof ApiMenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/orders': {
       id: '/api/orders'
       path: '/api/orders'
       fullPath: '/api/orders'
       preLoaderRoute: typeof ApiOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reviews': {
+      id: '/api/reviews'
+      path: '/api/reviews'
+      fullPath: '/api/reviews'
+      preLoaderRoute: typeof ApiReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/table-profile': {
+      id: '/api/table-profile'
+      path: '/api/table-profile'
+      fullPath: '/api/table-profile'
+      preLoaderRoute: typeof ApiTableProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/table-sessions': {
+      id: '/api/table-sessions'
+      path: '/api/table-sessions'
+      fullPath: '/api/table-sessions'
+      preLoaderRoute: typeof ApiTableSessionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/tables': {
@@ -272,11 +460,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiManagerAuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/manager/realtime': {
+      id: '/api/manager/realtime'
+      path: '/api/manager/realtime'
+      fullPath: '/api/manager/realtime'
+      preLoaderRoute: typeof ApiManagerRealtimeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/orders/$id': {
       id: '/api/orders/$id'
       path: '/$id'
       fullPath: '/api/orders/$id'
       preLoaderRoute: typeof ApiOrdersIdRouteImport
+      parentRoute: typeof ApiOrdersRoute
+    }
+    '/api/orders/settle-table': {
+      id: '/api/orders/settle-table'
+      path: '/settle-table'
+      fullPath: '/api/orders/settle-table'
+      preLoaderRoute: typeof ApiOrdersSettleTableRouteImport
       parentRoute: typeof ApiOrdersRoute
     }
     '/api/orders/stream': {
@@ -307,6 +509,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOwnerWorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/session/realtime': {
+      id: '/api/session/realtime'
+      path: '/api/session/realtime'
+      fullPath: '/api/session/realtime'
+      preLoaderRoute: typeof ApiSessionRealtimeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/storage/local-upload': {
+      id: '/api/storage/local-upload'
+      path: '/api/storage/local-upload'
+      fullPath: '/api/storage/local-upload'
+      preLoaderRoute: typeof ApiStorageLocalUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/storage/presign': {
+      id: '/api/storage/presign'
+      path: '/api/storage/presign'
+      fullPath: '/api/storage/presign'
+      preLoaderRoute: typeof ApiStoragePresignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/t/$qrSlug': {
       id: '/api/t/$qrSlug'
       path: '/api/t/$qrSlug'
@@ -321,6 +544,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTablesIdRouteImport
       parentRoute: typeof ApiTablesRoute
     }
+    '/api/orders/$id/realtime': {
+      id: '/api/orders/$id/realtime'
+      path: '/realtime'
+      fullPath: '/api/orders/$id/realtime'
+      preLoaderRoute: typeof ApiOrdersIdRealtimeRouteImport
+      parentRoute: typeof ApiOrdersIdRoute
+    }
+    '/api/orders/$id/status': {
+      id: '/api/orders/$id/status'
+      path: '/status'
+      fullPath: '/api/orders/$id/status'
+      preLoaderRoute: typeof ApiOrdersIdStatusRouteImport
+      parentRoute: typeof ApiOrdersIdRoute
+    }
     '/api/tables/$id/rotate-qr': {
       id: '/api/tables/$id/rotate-qr'
       path: '/rotate-qr'
@@ -331,13 +568,29 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface ApiOrdersIdRouteChildren {
+  ApiOrdersIdRealtimeRoute: typeof ApiOrdersIdRealtimeRoute
+  ApiOrdersIdStatusRoute: typeof ApiOrdersIdStatusRoute
+}
+
+const ApiOrdersIdRouteChildren: ApiOrdersIdRouteChildren = {
+  ApiOrdersIdRealtimeRoute: ApiOrdersIdRealtimeRoute,
+  ApiOrdersIdStatusRoute: ApiOrdersIdStatusRoute,
+}
+
+const ApiOrdersIdRouteWithChildren = ApiOrdersIdRoute._addFileChildren(
+  ApiOrdersIdRouteChildren,
+)
+
 interface ApiOrdersRouteChildren {
-  ApiOrdersIdRoute: typeof ApiOrdersIdRoute
+  ApiOrdersIdRoute: typeof ApiOrdersIdRouteWithChildren
+  ApiOrdersSettleTableRoute: typeof ApiOrdersSettleTableRoute
   ApiOrdersStreamRoute: typeof ApiOrdersStreamRoute
 }
 
 const ApiOrdersRouteChildren: ApiOrdersRouteChildren = {
-  ApiOrdersIdRoute: ApiOrdersIdRoute,
+  ApiOrdersIdRoute: ApiOrdersIdRouteWithChildren,
+  ApiOrdersSettleTableRoute: ApiOrdersSettleTableRoute,
   ApiOrdersStreamRoute: ApiOrdersStreamRoute,
 }
 
@@ -373,13 +626,22 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ManagerRoute: ManagerRoute,
   OwnerRoute: OwnerRoute,
+  ApiGalleryRoute: ApiGalleryRoute,
+  ApiMenuRoute: ApiMenuRoute,
   ApiOrdersRoute: ApiOrdersRouteWithChildren,
+  ApiReviewsRoute: ApiReviewsRoute,
+  ApiTableProfileRoute: ApiTableProfileRoute,
+  ApiTableSessionsRoute: ApiTableSessionsRoute,
   ApiTablesRoute: ApiTablesRouteWithChildren,
   TQrSlugRoute: TQrSlugRoute,
   ApiManagerAuthRoute: ApiManagerAuthRoute,
+  ApiManagerRealtimeRoute: ApiManagerRealtimeRoute,
   ApiOwnerAuthRoute: ApiOwnerAuthRoute,
   ApiOwnerMenuRoute: ApiOwnerMenuRoute,
   ApiOwnerWorkspaceRoute: ApiOwnerWorkspaceRoute,
+  ApiSessionRealtimeRoute: ApiSessionRealtimeRoute,
+  ApiStorageLocalUploadRoute: ApiStorageLocalUploadRoute,
+  ApiStoragePresignRoute: ApiStoragePresignRoute,
   ApiTQrSlugRoute: ApiTQrSlugRoute,
 }
 export const routeTree = rootRouteImport

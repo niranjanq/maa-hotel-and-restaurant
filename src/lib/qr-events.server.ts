@@ -2,7 +2,8 @@ import type { QrOrderWithItems } from './qr-types';
 
 export type OrderStreamEvent =
   | { type: 'order.created'; order: QrOrderWithItems }
-  | { type: 'order.updated'; order: QrOrderWithItems };
+  | { type: 'order.updated'; order: QrOrderWithItems }
+  | { type: 'session.closed'; sessionId: string; tableId: string };
 
 type Listener = (event: OrderStreamEvent) => void;
 

@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import { isManagerAuthenticated, unauthorizedManagerResponse } from '@/lib/manager-auth.server';
-import { createTable, listTables, TableConflictError } from '@/lib/qr-store.server';
+import { createTable, listTables, TableConflictError } from '@/lib/neon-db.server';
 
 const createTableSchema = z.object({
   table_number: z.number().int().min(1).max(999),
@@ -16,7 +16,8 @@ export const Route = createFileRoute('/api/tables')({
         if (!isManagerAuthenticated(request)) return unauthorizedManagerResponse();
         const url = new URL(request.url);
         const includeArchived = url.searchParams.get('archived') !== 'false';
-        return Response.json({ tables: listTables(includeArchived) });
+        const tables = await listTables(includeArchived);
+        return Response.json({ tables });
       },
       POST: async ({ request }) => {
         if (!isManagerAuthenticated(request)) return unauthorizedManagerResponse();
@@ -29,7 +30,7 @@ export const Route = createFileRoute('/api/tables')({
           );
         }
         try {
-          const table = createTable(parsed.data);
+          const table = await createTable(parsed.data);
           return Response.json({ table }, { status: 201 });
         } catch (err) {
           if (err instanceof TableConflictError) {
