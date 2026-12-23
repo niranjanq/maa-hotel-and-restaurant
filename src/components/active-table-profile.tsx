@@ -1,13 +1,9 @@
 import { createRealtimeClient, type SealedLiveQuery } from '@neon/realtime/client';
-import { Check, ChefHat, Clock, Plus, Receipt, Sparkles, Utensils, XCircle } from 'lucide-react';
+import { Plus, Receipt, Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { OrderCheckStubCard } from '@/components/OrderCheckStubCard';
 import { money } from '@/lib/restaurant';
-import {
-  getOrderStatusLabel,
-  ORDER_PIPELINE_STAGES,
-  type ActiveTableProfile,
-  type OrderStatus,
-} from '@/lib/qr-types';
+import type { ActiveTableProfile, OrderStatus } from '@/lib/qr-types';
 import {
   clearStoredTableProfile,
   readStoredTableProfile,
@@ -255,55 +251,9 @@ export function ActiveTableProfilePanel({
       </div>
 
       <div className="table-profile-orders">
-        {profile.orders.map(order => {
-          const isCancelled = order.status === 'CANCELLED';
-          const currentIdx = ORDER_PIPELINE_STAGES.indexOf(order.status);
-          return (
-            <div key={order.id} className={`table-profile-order-row status-${order.status.toLowerCase()}`}>
-              <div className="table-profile-order-top">
-                <div>
-                  <span className="tracker-code">{order.order_code}</span>
-                  <strong> · {money(order.total_amount)}</strong>
-                </div>
-                <span className={`order-status-pill ${order.status.toLowerCase()}`}>
-                  {order.status === 'NEW' && <Clock size={12} />}
-                  {order.status === 'RECEIVED' && <Check size={12} />}
-                  {order.status === 'PREPARING' && <ChefHat size={12} />}
-                  {order.status === 'SERVED' && <Utensils size={12} />}
-                  {order.status === 'PAID' && <Sparkles size={12} />}
-                  {order.status === 'CANCELLED' && <XCircle size={12} />}
-                  {getOrderStatusLabel(order.status)}
-                </span>
-              </div>
-
-              <div className="table-profile-items-list">
-                {order.items.map(it => (
-                  <span key={it.id}>
-                    {it.item_name_snapshot} ×{it.quantity}
-                  </span>
-                ))}
-              </div>
-
-              {!isCancelled && (
-                <div className="table-profile-mini-steps">
-                  {ORDER_PIPELINE_STAGES.map((stage, idx) => {
-                    const done = idx < currentIdx || order.status === 'PAID';
-                    const active = idx === currentIdx && order.status !== 'PAID';
-                    return (
-                      <span
-                        key={stage}
-                        className={`mini-step ${done ? 'done' : ''} ${active ? 'active' : ''}`}
-                      >
-                        {done ? '✓ ' : ''}
-                        {getOrderStatusLabel(stage)}
-                      </span>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
+        {profile.orders.map(order => (
+          <OrderCheckStubCard key={order.id} order={order} mode="customer" />
+        ))}
       </div>
 
       <div className="table-profile-bill-bar">

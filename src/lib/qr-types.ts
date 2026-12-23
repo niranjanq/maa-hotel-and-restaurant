@@ -168,6 +168,8 @@ export interface QrOrderWithItems {
   preparing_at?: string | null | undefined;
   served_at?: string | null | undefined;
   paid_at?: string | null | undefined;
+  cancellation_reason?: string | null | undefined;
+  cancelled_at?: string | null | undefined;
   created_at: string;
   updated_at: string;
   items: QrOrderItem[];
@@ -228,6 +230,24 @@ export interface GalleryImage {
   caption: string;
   category: string;
   is_featured_hero: boolean;
+  sort_order: number;
+  is_visible: boolean;
+  created_at: string;
+}
+
+export const MAX_GALLERY_IMAGES = 15;
+
+export type TeamMemberGroup = 'OWNER' | 'CHEF' | 'STAFF';
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  role_title: string;
+  group_type: TeamMemberGroup;
+  bio_or_specialty: string;
+  image_url: string | null;
+  storage_key: string;
+  blur_placeholder: string;
   sort_order: number;
   is_visible: boolean;
   created_at: string;

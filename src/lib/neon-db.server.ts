@@ -16,13 +16,17 @@ import {
   type TableSessionSource,
   type TableSessionStatus,
   type TableSessionSummary,
+  type TeamMember,
+  type TeamMemberGroup,
 } from './qr-types';
 
 if (typeof globalThis.WebSocket !== 'undefined') {
   neonConfig.webSocketConstructor = globalThis.WebSocket;
 }
 
-const SCHEMA_VERSION = 3;
+export class GalleryLimitError extends Error {}
+
+const SCHEMA_VERSION = 5;
 
 const globalForNeon = globalThis as unknown as {
   __maaNeonPool?: Pool | undefined;
@@ -187,6 +191,8 @@ export async function ensureNeonSchema(): Promise<void> {
         preparing_at TIMESTAMPTZ,
         served_at TIMESTAMPTZ,
         paid_at TIMESTAMPTZ,
+        cancellation_reason TEXT,
+        cancelled_at TIMESTAMPTZ,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )`,
@@ -199,6 +205,8 @@ export async function ensureNeonSchema(): Promise<void> {
       `ALTER TABLE orders ADD COLUMN IF NOT EXISTS preparing_at TIMESTAMPTZ`,
       `ALTER TABLE orders ADD COLUMN IF NOT EXISTS served_at TIMESTAMPTZ`,
       `ALTER TABLE orders ADD COLUMN IF NOT EXISTS paid_at TIMESTAMPTZ`,
+      `ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancellation_reason TEXT`,
+      `ALTER TABLE orders ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ`,
       `CREATE OR REPLACE FUNCTION enforce_order_status_forward()
        RETURNS TRIGGER AS $$
        BEGIN
@@ -248,6 +256,20 @@ export async function ensureNeonSchema(): Promise<void> {
         is_visible BOOLEAN NOT NULL DEFAULT true,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )`,
+      `CREATE TABLE IF NOT EXISTS team_members (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        name TEXT NOT NULL,
+        role_title TEXT NOT NULL,
+        group_type TEXT NOT NULL DEFAULT 'CHEF' CHECK (group_type IN ('OWNER', 'CHEF', 'STAFF')),
+        bio_or_specialty TEXT NOT NULL DEFAULT '',
+        image_url TEXT,
+        storage_key TEXT NOT NULL DEFAULT '',
+        blur_placeholder TEXT NOT NULL DEFAULT '',
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        is_visible BOOLEAN NOT NULL DEFAULT true,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )`,
+      `CREATE INDEX IF NOT EXISTS team_members_order_idx ON team_members(group_type, sort_order, created_at)`,
     ];
 
     for (const stmt of statements) {
@@ -300,6 +322,62 @@ export async function ensureNeonSchema(): Promise<void> {
            VALUES ($1, '', 4, $2, true)
            ON CONFLICT DO NOTHING`,
           [n, generateQrSlug(n)],
+        );
+      }
+    }
+
+    // Seed starter team_members if empty
+    const teamCount = (await sql.query('SELECT COUNT(*)::text AS c FROM team_members')) as { c: string }[];
+    if (Number(teamCount[0]?.c ?? 0) === 0) {
+      const starterTeam: Array<{
+        name: string;
+        role_title: string;
+        group_type: TeamMemberGroup;
+        bio_or_specialty: string;
+        sort_order: number;
+      }> = [
+        {
+          name: 'Owner Name',
+          role_title: 'Owner & Host',
+          group_type: 'OWNER',
+          bio_or_specialty:
+            'Every plate at MAA Hotel and Restaurant carries the warmth of coastal Odisha—fresh seafood from Chandipur, unhurried family hospitality, and a table where everyone is welcome.',
+          sort_order: 0,
+        },
+        {
+          name: 'Head Chef',
+          role_title: 'Executive Kitchen Lead',
+          group_type: 'CHEF',
+          bio_or_specialty: 'Signature Odia Thalis, Handi Chicken & slow-simmered homestyle curries',
+          sort_order: 1,
+        },
+        {
+          name: 'Tandoor & Grill Specialist',
+          role_title: 'Clay Oven Master',
+          group_type: 'CHEF',
+          bio_or_specialty: 'Char-kissed Tandoori Chicken, Pomfret Tandoor & butter-brushed naans',
+          sort_order: 2,
+        },
+        {
+          name: 'Coastal Seafood Chef',
+          role_title: 'Seafood & Curry Specialist',
+          group_type: 'CHEF',
+          bio_or_specialty: 'Fresh Chandipur Crab Masala, Prawn Malai Curry & Fish Kalia',
+          sort_order: 3,
+        },
+        {
+          name: 'Guest Care & Floor Lead',
+          role_title: 'Dining Room Host',
+          group_type: 'STAFF',
+          bio_or_specialty: 'Walk-in table seating, rooftop hospitality & family dining care',
+          sort_order: 4,
+        },
+      ];
+      for (const m of starterTeam) {
+        await sql.query(
+          `INSERT INTO team_members (name, role_title, group_type, bio_or_specialty, image_url, storage_key, blur_placeholder, sort_order, is_visible)
+           VALUES ($1, $2, $3, $4, NULL, '', '', $5, true)`,
+          [m.name, m.role_title, m.group_type, m.bio_or_specialty, m.sort_order],
         );
       }
     }
@@ -393,6 +471,8 @@ function mapOrderRow(o: Record<string, unknown>, items: QrOrderItem[]): QrOrderW
     preparing_at: o['preparing_at'] ? new Date(String(o['preparing_at'])).toISOString() : null,
     served_at: o['served_at'] ? new Date(String(o['served_at'])).toISOString() : null,
     paid_at: o['paid_at'] ? new Date(String(o['paid_at'])).toISOString() : null,
+    cancellation_reason: o['cancellation_reason'] ? String(o['cancellation_reason']) : null,
+    cancelled_at: o['cancelled_at'] ? new Date(String(o['cancelled_at'])).toISOString() : null,
     created_at: new Date(String(o['created_at'])).toISOString(),
     updated_at: new Date(String(o['updated_at'])).toISOString(),
     items,
@@ -932,7 +1012,11 @@ export async function getOrderByIdWithToken(id: string, trackingToken: string): 
   );
 }
 
-export async function updateQrOrderStatus(id: string, status: OrderStatus): Promise<QrOrderWithItems> {
+export async function updateQrOrderStatus(
+  id: string,
+  status: OrderStatus,
+  cancellationReason?: string,
+): Promise<QrOrderWithItems> {
   return withNeonFallback(
     async () => {
       await ensureNeonSchema();
@@ -950,7 +1034,9 @@ export async function updateQrOrderStatus(id: string, status: OrderStatus): Prom
               ? ', served_at = now()'
               : status === 'PAID'
                 ? ', paid_at = now()'
-                : '';
+                : status === 'CANCELLED'
+                  ? ', cancelled_at = now()'
+                  : '';
 
       const pool = getNeonPool();
       const client = await pool.connect();
@@ -958,12 +1044,21 @@ export async function updateQrOrderStatus(id: string, status: OrderStatus): Prom
       try {
         await client.query('BEGIN');
 
-        const orderRes = await client.query(
-          `UPDATE orders SET status = $1, updated_at = now()${stageTimestampSet}
-           WHERE id = $2 AND status = ANY($3::text[])
-           RETURNING *`,
-          [status, id, allowedPrevious],
-        );
+        const cleanReason = (cancellationReason ?? '').trim();
+        const orderRes =
+          status === 'CANCELLED'
+            ? await client.query(
+                `UPDATE orders SET status = $1, updated_at = now()${stageTimestampSet}, cancellation_reason = $4
+                 WHERE id = $2 AND status = ANY($3::text[])
+                 RETURNING *`,
+                [status, id, allowedPrevious, cleanReason || null],
+              )
+            : await client.query(
+                `UPDATE orders SET status = $1, updated_at = now()${stageTimestampSet}
+                 WHERE id = $2 AND status = ANY($3::text[])
+                 RETURNING *`,
+                [status, id, allowedPrevious],
+              );
         if (orderRes.rows.length === 0) {
           const existsRes = await client.query('SELECT id FROM orders WHERE id = $1 LIMIT 1', [id]);
           if (existsRes.rows.length === 0) {
@@ -1013,7 +1108,7 @@ export async function updateQrOrderStatus(id: string, status: OrderStatus): Prom
         client.release();
       }
     },
-    () => localFallbackDb.updateQrOrderStatus(id, status),
+    () => localFallbackDb.updateQrOrderStatus(id, status, cancellationReason),
   );
 }
 
@@ -1317,15 +1412,21 @@ export async function createGalleryImage(input: {
   caption?: string | undefined;
   category?: string | undefined;
   is_featured_hero?: boolean | undefined;
+  sort_order?: number | undefined;
 }): Promise<GalleryImage> {
   return withNeonFallback(
     async () => {
       await ensureNeonSchema();
+      const countRes = await dbQuery('SELECT COUNT(*)::int AS cnt FROM gallery_images');
+      const count = Number(countRes.rows[0]?.['cnt'] ?? 0);
+      if (count >= 15) {
+        throw new GalleryLimitError('Gallery is at the 15-photo maximum. Delete a photo before adding more.');
+      }
       const res = await dbQuery(
         `INSERT INTO gallery_images (
            image_url, storage_key, blur_placeholder, width, height,
-           caption, category, is_featured_hero, is_visible
-         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,true)
+           caption, category, is_featured_hero, sort_order, is_visible
+         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,true)
          RETURNING *`,
         [
           input.image_url.trim(),
@@ -1334,8 +1435,9 @@ export async function createGalleryImage(input: {
           input.width,
           input.height,
           (input.caption ?? '').trim(),
-          (input.category ?? 'restaurant').trim(),
+          (input.category ?? 'AMBIENCE').trim(),
           Boolean(input.is_featured_hero),
+          input.sort_order ?? count,
         ],
       );
       return mapGalleryImage(res.rows[0]!);
@@ -1385,6 +1487,126 @@ export async function deleteGalleryImage(id: string): Promise<void> {
       }
     },
     () => localFallbackDb.deleteGalleryImage(id),
+  );
+}
+
+/* ========================= TEAM MEMBERS CRUD ========================= */
+
+function mapTeamMember(row: Record<string, unknown>): TeamMember {
+  return {
+    id: String(row['id']),
+    name: String(row['name']),
+    role_title: String(row['role_title']),
+    group_type: String(row['group_type']) as TeamMemberGroup,
+    bio_or_specialty: String(row['bio_or_specialty'] ?? ''),
+    image_url: row['image_url'] ? String(row['image_url']) : null,
+    storage_key: String(row['storage_key'] ?? ''),
+    blur_placeholder: String(row['blur_placeholder'] ?? ''),
+    sort_order: Number(row['sort_order'] ?? 0),
+    is_visible: Boolean(row['is_visible']),
+    created_at: new Date(String(row['created_at'])).toISOString(),
+  };
+}
+
+export async function listTeamMembers(onlyVisible = false): Promise<TeamMember[]> {
+  return withNeonFallback(
+    async () => {
+      await ensureNeonSchema();
+      const where = onlyVisible ? 'WHERE is_visible = true' : '';
+      const res = await dbQuery(
+        `SELECT * FROM team_members ${where}
+         ORDER BY CASE group_type WHEN 'OWNER' THEN 0 WHEN 'CHEF' THEN 1 ELSE 2 END, sort_order ASC, created_at ASC`,
+      );
+      return res.rows.map(r => mapTeamMember(r));
+    },
+    () => localFallbackDb.listTeamMembers(onlyVisible),
+  );
+}
+
+export async function upsertTeamMember(input: {
+  id?: string | undefined;
+  name: string;
+  role_title: string;
+  group_type: TeamMemberGroup;
+  bio_or_specialty?: string | undefined;
+  image_url?: string | null | undefined;
+  storage_key?: string | undefined;
+  blur_placeholder?: string | undefined;
+  sort_order?: number | undefined;
+  is_visible?: boolean | undefined;
+}): Promise<TeamMember> {
+  return withNeonFallback(
+    async () => {
+      await ensureNeonSchema();
+      if (input.id) {
+        const prevRes = await dbQuery('SELECT storage_key FROM team_members WHERE id = $1', [input.id]);
+        if (prevRes.rows.length === 0) throw new TableNotFoundError('Team member not found.');
+        const prevKey = String(prevRes.rows[0]?.['storage_key'] ?? '');
+        const nextKey = input.storage_key !== undefined ? input.storage_key : prevKey;
+        if (prevKey && input.storage_key !== undefined && input.storage_key !== prevKey) {
+          await deleteStorageObject(prevKey).catch(() => {});
+        }
+        const res = await dbQuery(
+          `UPDATE team_members
+           SET name = $1, role_title = $2, group_type = $3, bio_or_specialty = $4,
+               image_url = CASE WHEN $5::text IS NULL THEN image_url ELSE NULLIF($5::text, '') END,
+               storage_key = $6,
+               blur_placeholder = COALESCE(NULLIF($7, ''), blur_placeholder),
+               sort_order = COALESCE($8, sort_order),
+               is_visible = COALESCE($9, is_visible)
+           WHERE id = $10
+           RETURNING *`,
+          [
+            input.name.trim(),
+            input.role_title.trim(),
+            input.group_type,
+            (input.bio_or_specialty ?? '').trim(),
+            input.image_url === undefined ? null : input.image_url,
+            nextKey,
+            input.blur_placeholder ?? '',
+            input.sort_order ?? null,
+            input.is_visible ?? null,
+            input.id,
+          ],
+        );
+        return mapTeamMember(res.rows[0]!);
+      }
+
+      const res = await dbQuery(
+        `INSERT INTO team_members (
+           name, role_title, group_type, bio_or_specialty, image_url, storage_key, blur_placeholder, sort_order, is_visible
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         RETURNING *`,
+        [
+          input.name.trim(),
+          input.role_title.trim(),
+          input.group_type,
+          (input.bio_or_specialty ?? '').trim(),
+          input.image_url ? input.image_url.trim() : null,
+          (input.storage_key ?? '').trim(),
+          input.blur_placeholder ?? '',
+          input.sort_order ?? 0,
+          input.is_visible ?? true,
+        ],
+      );
+      return mapTeamMember(res.rows[0]!);
+    },
+    () => localFallbackDb.upsertTeamMember(input),
+  );
+}
+
+export async function deleteTeamMember(id: string): Promise<void> {
+  return withNeonFallback(
+    async () => {
+      await ensureNeonSchema();
+      const res = await dbQuery('DELETE FROM team_members WHERE id = $1 RETURNING storage_key', [id]);
+      if (res.rows.length === 0) throw new TableNotFoundError('Team member not found.');
+      const key = String(res.rows[0]?.['storage_key'] ?? '');
+      if (key) {
+        await deleteStorageObject(key).catch(() => {});
+      }
+    },
+    () => localFallbackDb.deleteTeamMember(id),
   );
 }
 

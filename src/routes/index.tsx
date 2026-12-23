@@ -3,14 +3,19 @@ import { useEffect, useRef, useState } from 'react';
 import { queryOptions, useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, BookOpen, Fish, Globe2, Minus, Plus, QrCode, Search, ShoppingBag, Sun, Utensils, Waves, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Fish, Minus, Plus, QrCode, Search, ShoppingBag, Sun, Utensils, Waves, X } from 'lucide-react';
 import { z } from 'zod';
+import { AboutUsSection } from '@/components/AboutUsSection';
+import { CoastalGallerySection } from '@/components/CoastalGallerySection';
 import { CustomModal } from '@/components/custom-modal';
+import { Footer } from '@/components/Footer';
+import { FloatingCoastalNavbar } from '@/components/FloatingCoastalNavbar';
 import { GoogleReviewsMarquee } from '@/components/google-reviews-marquee';
-import { LocationSection } from '@/components/location-section';
+import { HoursLocationContactPods, LocationSection } from '@/components/location-section';
 import { CookingPulseLottie, OrderSuccessLottie } from '@/components/lottie-animations';
+import { MenuCategoryBar } from '@/components/MenuCategoryBar';
 import { OpeningHoursCard } from '@/components/opening-hours-card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { getIstScheduleStatus } from '@/lib/ist-schedule';
 import { cartTotal, changeQuantity, copy, itemDescription, itemName, itemPhoto, money, sampleMenu, type Language, type MenuItem } from '@/lib/restaurant';
 import { getMenu, placeOrder } from '@/lib/restaurant.functions';
 import { useRestaurantSession } from '@/components/restaurant-session';
@@ -18,7 +23,6 @@ import { ActiveTableProfilePanel, useActiveTableProfile } from '@/components/act
 import { saveStoredTableProfile } from '@/lib/table-profile-storage';
 import video from '@/assets/coastal-welcome.mp4.asset.json';
 import poster from '@/assets/coastal-welcome.jpg.asset.json';
-import thali from '@/assets/odia-thali.png.asset.json';
 const menuQuery = queryOptions({ queryKey: ['menu'], queryFn: () => getMenu(), staleTime: 15000 });
 export const Route = createFileRoute('/')({
  validateSearch: z.object({ lang: z.string().optional(), category: z.string().optional(), table: z.number().optional() }),
@@ -57,6 +61,8 @@ function Restaurant() {
   return true;
  });
  const [cart, setCart] = useState<Record<string, number>>({}); const [cartOpen, setCartOpen] = useState(false); const [playing, setPlaying] = useState(false); const videoRef = useRef<HTMLVideoElement>(null);
+ const [istSchedule, setIstSchedule] = useState(() => getIstScheduleStatus());
+ useEffect(() => { const id = window.setInterval(() => setIstSchedule(getIstScheduleStatus()), 30_000); return () => window.clearInterval(id); }, []);
  const [table, setTable] = useState(search.table && search.table >= 1 && search.table <= 999 ? String(Math.floor(search.table)) : '');
  const [name, setName] = useState(''); const [email, setEmail] = useState(''); const [notes, setNotes] = useState(''); const [orderId, setOrderId] = useState('');
  const count = items.reduce((sum, i) => sum + (cart[i.id] ?? 0), 0); const total = cartTotal(items, cart); const orderFn = useServerFn(placeOrder);
@@ -83,12 +89,14 @@ function Restaurant() {
  const update = (id: string, delta: number) => { order.reset(); setOrderId(''); setCart(current => changeQuantity(current, id, delta)); };
  const jump = () => document.getElementById('menu')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
  return <div className="restaurant-page">
-  <header className="site-header"><Link to="/" search={{ lang }} className="wordmark" aria-label="MAA Hotel and Restaurant home"><span className="brand-symbol"><Waves size={28}/></span><span><strong>MAA</strong><small>Hotel and Restaurant</small></span></Link>
-   <nav aria-label="Main navigation"><a href="#story">{c.story}</a></nav>
-   <div className="header-actions"><Globe2 className="language-icon" size={17}/><Select value={lang} onValueChange={value => void navigate({ to: '.', search: p => ({ ...p, lang: value }), resetScroll: false })}><SelectTrigger aria-label="Language" className="language-select"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="en">English</SelectItem><SelectItem value="hi">हिन्दी</SelectItem><SelectItem value="or">ଓଡ଼ିଆ</SelectItem></SelectContent></Select>
-    <button className="header-cart" onClick={() => { order.reset(); refreshTableProfile(); setCartOpen(true); }}><ShoppingBag size={17}/><span>{c.order}</span>{activeProfile && <span className="header-cart-tab-dot" aria-label="Active table tab"/>}<b>{count}</b></button>
-   </div>
-  </header>
+  <FloatingCoastalNavbar
+   lang={lang}
+   onChangeLang={value => void navigate({ to: '.', search: p => ({ ...p, lang: value }), resetScroll: false })}
+   cartCount={count}
+   orderLabel={c.order}
+   activeProfile={activeProfile}
+   onOpenOrder={() => { order.reset(); refreshTableProfile(); setCartOpen(true); }}
+  />
   <main>
    <section className="coastal-hero"><img className="hero-image" src={poster.url} width={1280} height={720} alt="Gentle waves on a palm-lined beach" fetchPriority="high"/><video ref={videoRef} className="hero-video" poster={poster.url} src={hydrated ? video.url : undefined} autoPlay={playing} muted loop playsInline preload="metadata" aria-hidden="true"/><div className="hero-shade"/>
     <motion.div className="hero-content" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: 'easeOut' }}><span className="eyebrow hero-eyebrow"><span/> {c.eyebrow}</span><h1>{c.line1}<br/><em>{c.line2}</em></h1><p>{c.intro}</p><button className="primary-button hero-cta" onClick={jump}>{c.browse}<ArrowRight size={18}/></button><div className="hero-note"><Sun size={17}/><span>{lang === 'en' ? 'Slow moments. Beautiful meals.' : c.cooked}</span></div></motion.div>
@@ -104,21 +112,23 @@ function Restaurant() {
        <button type="button" className={dietFilter === 'nonveg' ? 'diet-pill active' : 'diet-pill'} onClick={() => setDietFilter('nonveg')}><span className="diet-dot nonveg"/> Non-Veg</button>
       </div>
      </div>
-     <div className="menu-toolbar"><div className="category-list category-jump-bar" aria-label="Menu categories"><button type="button" className={category === 'all' ? 'category active' : 'category'} aria-pressed={category === 'all'} onClick={() => void navigate({ to: '.', search: p => ({ ...p, category: undefined }), resetScroll: false })}>{c.all} ({items.length})</button>{categoryCounts.map(({ name: catName, count: catCount }) => <button type="button" key={catName} className={category === catName ? 'category active' : 'category'} aria-pressed={category === catName} onClick={() => void navigate({ to: '.', search: p => ({ ...p, category: category === catName ? undefined : catName }), resetScroll: false })}>{catName} ({catCount})</button>)}</div><span className="menu-note"><span className="status-dot"/>{preview ? c.sample : `${visible.length} dishes`}</span></div>
+     <div className="menu-toolbar maa-menu-toolbar"><MenuCategoryBar categories={categoryCounts} totalCount={items.length} selectedCategory={category} allLabel={c.all} onSelectCategory={catKey => void navigate({ to: '.', search: p => ({ ...p, category: catKey === 'all' || category === catKey ? undefined : catKey }), resetScroll: false })}/><span className="menu-note"><span className="status-dot"/>{preview ? c.sample : `${visible.length} dishes`}</span></div>
     </div>
     <div className="food-grid">{visible.map((item, index) => <motion.article className="food-card" key={item.id} layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}><div className="food-image-wrap food-card-trigger" onClick={() => setSelectedDish(item)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDish(item); } }} aria-label={`View details for ${itemName(item, lang)}`}><img src={itemPhoto(item)} alt={itemName(item, lang)} width={800} height={600} loading="lazy" decoding="async"/>{preview && <span className="food-badge">{lang === 'en' ? ['Coastal favourite','Seafood special','A taste of home'][index] : c.preview}</span>}<span className={`diet-mark ${item.vegetarian ? 'veg' : 'nonveg'}`} aria-label={item.vegetarian ? 'Vegetarian' : 'Non-vegetarian'}><span/></span></div><div className="food-content"><div className="food-category">{item.category}{item.portion ? ` · ${item.portion}` : ''}</div><h3 className="food-card-trigger" onClick={() => setSelectedDish(item)}>{itemName(item, lang)}</h3>{itemDescription(item, lang) && <p>{itemDescription(item, lang)}</p>}<div className="food-footer"><strong>{money(item.price_paise)}</strong>{(cart[item.id] ?? 0) > 0 ? <div className="quantity"><button type="button" aria-label={`${c.remove} ${itemName(item,lang)}`} onClick={() => update(item.id, -1)}><Minus size={15}/></button><span aria-live="polite">{cart[item.id]}</span><button type="button" aria-label={`${c.add} ${itemName(item,lang)}`} disabled={(cart[item.id] ?? 0) >= 20} onClick={() => update(item.id, 1)}><Plus size={15}/></button></div> : <button type="button" className="add-button" aria-label={`${c.add} ${itemName(item, lang)}`} onClick={() => update(item.id, 1)}>{c.add}<Plus size={15}/></button>}</div></div></motion.article>)}</div>
     {visible.length === 0 && <p className="empty-category">{c.noItems}</p>}
     <p className="menu-footnote">{preview ? (lang === 'en' ? 'A first look at our flavours. Photos are illustrative; dishes and prices will be confirmed by the restaurant.' : c.sample) : (lang === 'en' ? 'Please tell our team about any food allergies before ordering.' : c.notes)}</p>
    </section>
-   <section className="story-section page-section" id="story"><div className="story-photo"><img src={thali.url} alt="A colourful traditional Odia thali" width={1472} height={1104} loading="lazy"/><div className="story-stamp"><Sun size={28}/><span>Odia soul.<br/>Coastal heart.</span></div></div><div className="story-copy"><span className="eyebrow">{c.storyLabel}</span><h2>{c.storyTitle}</h2><p>{c.storyText}</p><button className="text-button" onClick={jump}>{c.storyLink}<ArrowRight size={18}/></button><Waves className="story-waves" size={58} strokeWidth={1}/></div></section>
+   <CoastalGallerySection/>
+   <AboutUsSection/>
    <section className="how-section page-section"><div className="how-heading"><span className="eyebrow">{c.orderLabel}</span><h2>{c.orderTitle}</h2><p>{c.orderText}</p></div><div className="order-steps">{[{ Icon: QrCode, text: c.step1 },{ Icon: Utensils, text: c.step2 },{ Icon: ShoppingBag, text: c.step3 }].map(({ Icon, text }, i) => <div className="order-step" key={text}><div className="step-icon"><Icon size={25}/><span>0{i+1}</span></div><h3>{text}</h3></div>)}</div></section>
    <GoogleReviewsMarquee/>
-   <section className="visit-section page-section" id="visit" aria-label="Hours and Location">
-    <div className="visit-heading"><span className="eyebrow">VISIT MAA</span><h2>Hours &amp; Location</h2><p>Find us near Chandipur sea beach for coastal seafood, thalis, and family dining.</p></div>
-    <div className="visit-grid"><OpeningHoursCard/><LocationSection/></div>
+   <section className="visit-section page-section overflow-visible" id="hours-location" aria-label="Hours and Location">
+    <div className="visit-heading maa-float-reveal-0"><span className="eyebrow">VISIT MAA</span><h2>Hours &amp; Location</h2><p>Find us near Chandipur sea beach for coastal seafood, thalis, and family dining.</p></div>
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 items-stretch overflow-visible"><OpeningHoursCard/><LocationSection/></div>
+    <HoursLocationContactPods/>
    </section>
   </main>
-  <footer className="site-footer"><div className="footer-top"><div className="wordmark"><Waves size={32}/><span><strong>MAA</strong><small>Hotel and Restaurant</small></span></div><p>{c.footer}</p><Link to="/owner">{session ? c.owner : (lang === 'en' ? 'Owner sign in' : c.owner)}<ArrowRight size={14}/></Link></div><div className="footer-bottom"><span>© {new Date().getFullYear()} MAA Hotel and Restaurant</span><span>Made for good food & good company <Sun size={12}/></span></div></footer>
+  <Footer />
   <AnimatePresence>
    {!cartOpen && <motion.button key="menu-idx" type="button" className={count > 0 ? 'floating-menu-index with-cart' : 'floating-menu-index'} onClick={() => setCategoryIndexOpen(true)} aria-label="Open menu categories" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} whileTap={{ scale: 0.95 }}><BookOpen size={17}/><span>Menu</span></motion.button>}
   </AnimatePresence>
@@ -140,7 +150,7 @@ function Restaurant() {
   </CustomModal>
   <CustomModal open={cartOpen} onClose={() => { setCartOpen(false); if (justSettled) dismissSettled(); }} title={order.isSuccess ? c.success : c.order} description={order.isSuccess ? order.data?.orderCode : c.cartIntro} maxWidth={500}>
    {(activeProfile || justSettled) && <div className="dialog-active-profile-wrap"><ActiveTableProfilePanel profile={activeProfile} justSettled={justSettled} onDismissSettled={dismissSettled} onAddMoreDishes={() => { setCartOpen(false); jump(); }}/></div>}
-   {order.isSuccess ? <div className="order-success"><OrderSuccessLottie size={96}/><p>{lang === 'en' ? 'Please keep this order reference. Payment is handled at the restaurant.' : c.success}</p></div> : <><div className="cart-lines">{count === 0 ? (!activeProfile && <p>{c.cartEmpty}</p>) : items.filter(i => (cart[i.id] ?? 0) > 0).map(i => <div className="cart-line" key={i.id}><img src={itemPhoto(i)} alt="" width={64} height={64}/><div><strong>{itemName(i,lang)}</strong><small>{money(i.price_paise)}</small></div><div className="quantity"><button type="button" aria-label={`${c.remove} ${itemName(i,lang)}`} disabled={order.isPending} onClick={() => update(i.id,-1)}><Minus size={13}/></button><span>{cart[i.id]}</span><button type="button" aria-label={`${c.add} ${itemName(i,lang)}`} disabled={order.isPending || (cart[i.id] ?? 0) >= 20} onClick={() => update(i.id,1)}><Plus size={13}/></button></div></div>)}</div>{count > 0 && <form onSubmit={e => { e.preventDefault(); if (preview) return; const id = orderId || crypto.randomUUID(); setOrderId(id); order.mutate({ data: { id, table: Number(table), name, email, notes, total, items: items.filter(i => (cart[i.id] ?? 0) > 0).map(i => ({ id: i.id, quantity: cart[i.id] ?? 0 })) } }); }}><div className="cart-fields"><label>{c.table}<input type="number" min="1" max="999" required value={table} disabled={order.isPending} onChange={e => { setTable(e.target.value); setOrderId(''); }}/></label><label>{c.name}<input maxLength={80} value={name} disabled={order.isPending} onChange={e => { setName(e.target.value); setOrderId(''); }}/></label></div><label>{c.email}<input type="email" maxLength={160} placeholder="you@example.com" value={email} disabled={order.isPending} onChange={e => { setEmail(e.target.value); setOrderId(''); }}/></label><label>{c.notes}<textarea rows={2} maxLength={500} value={notes} disabled={order.isPending} onChange={e => { setNotes(e.target.value); setOrderId(''); }}/></label><div className="cart-total"><span>{c.subtotal}</span><strong>{money(total)}</strong></div>{preview && <p className="preview-notice">{c.demo}</p>}{order.isError && <p className="form-error" role="alert">{order.error.message}</p>}<button className="primary-button send-order" type="submit" disabled={preview || order.isPending}>{order.isPending ? c.sending : c.send}<ArrowRight size={17}/></button></form>}</>}
+   {order.isSuccess ? <div className="order-success"><OrderSuccessLottie size={96}/><p>{lang === 'en' ? 'Please keep this order reference. Payment is handled at the restaurant.' : c.success}</p></div> : <><div className="cart-lines">{count === 0 ? (!activeProfile && <p>{c.cartEmpty}</p>) : items.filter(i => (cart[i.id] ?? 0) > 0).map(i => <div className="cart-line" key={i.id}><img src={itemPhoto(i)} alt="" width={64} height={64}/><div><strong>{itemName(i,lang)}</strong><small>{money(i.price_paise)}</small></div><div className="quantity"><button type="button" aria-label={`${c.remove} ${itemName(i,lang)}`} disabled={order.isPending} onClick={() => update(i.id,-1)}><Minus size={13}/></button><span>{cart[i.id]}</span><button type="button" aria-label={`${c.add} ${itemName(i,lang)}`} disabled={order.isPending || (cart[i.id] ?? 0) >= 20} onClick={() => update(i.id,1)}><Plus size={13}/></button></div></div>)}</div>{count > 0 && <form onSubmit={e => { e.preventDefault(); if (preview) return; const id = orderId || crypto.randomUUID(); setOrderId(id); order.mutate({ data: { id, table: Number(table), name, email, notes, total, items: items.filter(i => (cart[i.id] ?? 0) > 0).map(i => ({ id: i.id, quantity: cart[i.id] ?? 0 })) } }); }}><div className="cart-fields"><label>{c.table}<input type="number" min="1" max="999" required value={table} disabled={order.isPending} onChange={e => { setTable(e.target.value); setOrderId(''); }}/></label><label>{c.name}<input maxLength={80} value={name} disabled={order.isPending} onChange={e => { setName(e.target.value); setOrderId(''); }}/></label></div><label>{c.email}<input type="email" maxLength={160} placeholder="you@example.com" value={email} disabled={order.isPending} onChange={e => { setEmail(e.target.value); setOrderId(''); }}/></label><label>{c.notes}<textarea rows={2} maxLength={500} value={notes} disabled={order.isPending} onChange={e => { setNotes(e.target.value); setOrderId(''); }}/></label><div className="cart-total"><span>{c.subtotal}</span><strong>{money(total)}</strong></div>{!istSchedule.isOpen && <div className="maa-recessed p-3.5 rounded-2xl mb-3 text-xs sm:text-sm text-[#10231C]" role="status"><strong>{istSchedule.message}</strong><div className="text-[#52645E] mt-1">Next opening: {istSchedule.nextOpenLabel}</div></div>}{preview && <p className="preview-notice">{c.demo}</p>}{order.isError && <p className="form-error" role="alert">{order.error.message}</p>}<button className="primary-button send-order" type="submit" disabled={preview || order.isPending || !istSchedule.isOpen} aria-disabled={preview || order.isPending || !istSchedule.isOpen}>{order.isPending ? c.sending : c.send}<ArrowRight size={17}/></button></form>}</>}
   </CustomModal>
  </div>;
 }

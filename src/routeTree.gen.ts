@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as ManagerRouteImport } from './routes/manager'
 import { Route as OwnerRouteImport } from './routes/owner'
 import { Route as ApiGalleryRouteImport } from './routes/api.gallery'
@@ -19,6 +20,7 @@ import { Route as ApiReviewsRouteImport } from './routes/api.reviews'
 import { Route as ApiTableProfileRouteImport } from './routes/api.table-profile'
 import { Route as ApiTableSessionsRouteImport } from './routes/api.table-sessions'
 import { Route as ApiTablesRouteImport } from './routes/api.tables'
+import { Route as ApiTeamRouteImport } from './routes/api.team'
 import { Route as TQrSlugRouteImport } from './routes/t.$qrSlug'
 import { Route as ApiManagerAuthRouteImport } from './routes/api.manager.auth'
 import { Route as ApiManagerRealtimeRouteImport } from './routes/api.manager.realtime'
@@ -33,6 +35,7 @@ import { Route as ApiStorageLocalUploadRouteImport } from './routes/api.storage.
 import { Route as ApiStoragePresignRouteImport } from './routes/api.storage.presign'
 import { Route as ApiTQrSlugRouteImport } from './routes/api.t.$qrSlug'
 import { Route as ApiTablesIdRouteImport } from './routes/api.tables.$id'
+import { Route as ApiTeamIdRouteImport } from './routes/api.team.$id'
 import { Route as ApiOrdersIdRealtimeRouteImport } from './routes/api.orders.$id.realtime'
 import { Route as ApiOrdersIdStatusRouteImport } from './routes/api.orders.$id.status'
 import { Route as ApiTablesIdRotateQrRouteImport } from './routes/api.tables.$id.rotate-qr'
@@ -40,6 +43,11 @@ import { Route as ApiTablesIdRotateQrRouteImport } from './routes/api.tables.$id
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ManagerRoute = ManagerRouteImport.update({
@@ -85,6 +93,11 @@ const ApiTableSessionsRoute = ApiTableSessionsRouteImport.update({
 const ApiTablesRoute = ApiTablesRouteImport.update({
   id: '/api/tables',
   path: '/api/tables',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTeamRoute = ApiTeamRouteImport.update({
+  id: '/api/team',
+  path: '/api/team',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TQrSlugRoute = TQrSlugRouteImport.update({
@@ -157,6 +170,11 @@ const ApiTablesIdRoute = ApiTablesIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiTablesRoute,
 } as any)
+const ApiTeamIdRoute = ApiTeamIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiTeamRoute,
+} as any)
 const ApiOrdersIdRealtimeRoute = ApiOrdersIdRealtimeRouteImport.update({
   id: '/realtime',
   path: '/realtime',
@@ -175,6 +193,7 @@ const ApiTablesIdRotateQrRoute = ApiTablesIdRotateQrRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/manager': typeof ManagerRoute
   '/owner': typeof OwnerRoute
   '/api/gallery': typeof ApiGalleryRoute
@@ -184,6 +203,7 @@ export interface FileRoutesByFullPath {
   '/api/table-profile': typeof ApiTableProfileRoute
   '/api/table-sessions': typeof ApiTableSessionsRoute
   '/api/tables': typeof ApiTablesRouteWithChildren
+  '/api/team': typeof ApiTeamRouteWithChildren
   '/t/$qrSlug': typeof TQrSlugRoute
   '/api/manager/auth': typeof ApiManagerAuthRoute
   '/api/manager/realtime': typeof ApiManagerRealtimeRoute
@@ -198,12 +218,14 @@ export interface FileRoutesByFullPath {
   '/api/storage/presign': typeof ApiStoragePresignRoute
   '/api/t/$qrSlug': typeof ApiTQrSlugRoute
   '/api/tables/$id': typeof ApiTablesIdRouteWithChildren
+  '/api/team/$id': typeof ApiTeamIdRoute
   '/api/orders/$id/realtime': typeof ApiOrdersIdRealtimeRoute
   '/api/orders/$id/status': typeof ApiOrdersIdStatusRoute
   '/api/tables/$id/rotate-qr': typeof ApiTablesIdRotateQrRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/manager': typeof ManagerRoute
   '/owner': typeof OwnerRoute
   '/api/gallery': typeof ApiGalleryRoute
@@ -213,6 +235,7 @@ export interface FileRoutesByTo {
   '/api/table-profile': typeof ApiTableProfileRoute
   '/api/table-sessions': typeof ApiTableSessionsRoute
   '/api/tables': typeof ApiTablesRouteWithChildren
+  '/api/team': typeof ApiTeamRouteWithChildren
   '/t/$qrSlug': typeof TQrSlugRoute
   '/api/manager/auth': typeof ApiManagerAuthRoute
   '/api/manager/realtime': typeof ApiManagerRealtimeRoute
@@ -227,6 +250,7 @@ export interface FileRoutesByTo {
   '/api/storage/presign': typeof ApiStoragePresignRoute
   '/api/t/$qrSlug': typeof ApiTQrSlugRoute
   '/api/tables/$id': typeof ApiTablesIdRouteWithChildren
+  '/api/team/$id': typeof ApiTeamIdRoute
   '/api/orders/$id/realtime': typeof ApiOrdersIdRealtimeRoute
   '/api/orders/$id/status': typeof ApiOrdersIdStatusRoute
   '/api/tables/$id/rotate-qr': typeof ApiTablesIdRotateQrRoute
@@ -234,6 +258,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/manager': typeof ManagerRoute
   '/owner': typeof OwnerRoute
   '/api/gallery': typeof ApiGalleryRoute
@@ -243,6 +268,7 @@ export interface FileRoutesById {
   '/api/table-profile': typeof ApiTableProfileRoute
   '/api/table-sessions': typeof ApiTableSessionsRoute
   '/api/tables': typeof ApiTablesRouteWithChildren
+  '/api/team': typeof ApiTeamRouteWithChildren
   '/t/$qrSlug': typeof TQrSlugRoute
   '/api/manager/auth': typeof ApiManagerAuthRoute
   '/api/manager/realtime': typeof ApiManagerRealtimeRoute
@@ -257,6 +283,7 @@ export interface FileRoutesById {
   '/api/storage/presign': typeof ApiStoragePresignRoute
   '/api/t/$qrSlug': typeof ApiTQrSlugRoute
   '/api/tables/$id': typeof ApiTablesIdRouteWithChildren
+  '/api/team/$id': typeof ApiTeamIdRoute
   '/api/orders/$id/realtime': typeof ApiOrdersIdRealtimeRoute
   '/api/orders/$id/status': typeof ApiOrdersIdStatusRoute
   '/api/tables/$id/rotate-qr': typeof ApiTablesIdRotateQrRoute
@@ -265,6 +292,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/manager'
     | '/owner'
     | '/api/gallery'
@@ -274,6 +302,7 @@ export interface FileRouteTypes {
     | '/api/table-profile'
     | '/api/table-sessions'
     | '/api/tables'
+    | '/api/team'
     | '/t/$qrSlug'
     | '/api/manager/auth'
     | '/api/manager/realtime'
@@ -288,12 +317,14 @@ export interface FileRouteTypes {
     | '/api/storage/presign'
     | '/api/t/$qrSlug'
     | '/api/tables/$id'
+    | '/api/team/$id'
     | '/api/orders/$id/realtime'
     | '/api/orders/$id/status'
     | '/api/tables/$id/rotate-qr'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/manager'
     | '/owner'
     | '/api/gallery'
@@ -303,6 +334,7 @@ export interface FileRouteTypes {
     | '/api/table-profile'
     | '/api/table-sessions'
     | '/api/tables'
+    | '/api/team'
     | '/t/$qrSlug'
     | '/api/manager/auth'
     | '/api/manager/realtime'
@@ -317,12 +349,14 @@ export interface FileRouteTypes {
     | '/api/storage/presign'
     | '/api/t/$qrSlug'
     | '/api/tables/$id'
+    | '/api/team/$id'
     | '/api/orders/$id/realtime'
     | '/api/orders/$id/status'
     | '/api/tables/$id/rotate-qr'
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/manager'
     | '/owner'
     | '/api/gallery'
@@ -332,6 +366,7 @@ export interface FileRouteTypes {
     | '/api/table-profile'
     | '/api/table-sessions'
     | '/api/tables'
+    | '/api/team'
     | '/t/$qrSlug'
     | '/api/manager/auth'
     | '/api/manager/realtime'
@@ -346,6 +381,7 @@ export interface FileRouteTypes {
     | '/api/storage/presign'
     | '/api/t/$qrSlug'
     | '/api/tables/$id'
+    | '/api/team/$id'
     | '/api/orders/$id/realtime'
     | '/api/orders/$id/status'
     | '/api/tables/$id/rotate-qr'
@@ -353,6 +389,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   ManagerRoute: typeof ManagerRoute
   OwnerRoute: typeof OwnerRoute
   ApiGalleryRoute: typeof ApiGalleryRoute
@@ -362,6 +399,7 @@ export interface RootRouteChildren {
   ApiTableProfileRoute: typeof ApiTableProfileRoute
   ApiTableSessionsRoute: typeof ApiTableSessionsRoute
   ApiTablesRoute: typeof ApiTablesRouteWithChildren
+  ApiTeamRoute: typeof ApiTeamRouteWithChildren
   TQrSlugRoute: typeof TQrSlugRoute
   ApiManagerAuthRoute: typeof ApiManagerAuthRoute
   ApiManagerRealtimeRoute: typeof ApiManagerRealtimeRoute
@@ -381,6 +419,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/manager': {
@@ -444,6 +489,13 @@ declare module '@tanstack/react-router' {
       path: '/api/tables'
       fullPath: '/api/tables'
       preLoaderRoute: typeof ApiTablesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/team': {
+      id: '/api/team'
+      path: '/api/team'
+      fullPath: '/api/team'
+      preLoaderRoute: typeof ApiTeamRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/t/$qrSlug': {
@@ -544,6 +596,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTablesIdRouteImport
       parentRoute: typeof ApiTablesRoute
     }
+    '/api/team/$id': {
+      id: '/api/team/$id'
+      path: '/$id'
+      fullPath: '/api/team/$id'
+      preLoaderRoute: typeof ApiTeamIdRouteImport
+      parentRoute: typeof ApiTeamRoute
+    }
     '/api/orders/$id/realtime': {
       id: '/api/orders/$id/realtime'
       path: '/realtime'
@@ -622,8 +681,20 @@ const ApiTablesRouteWithChildren = ApiTablesRoute._addFileChildren(
   ApiTablesRouteChildren,
 )
 
+interface ApiTeamRouteChildren {
+  ApiTeamIdRoute: typeof ApiTeamIdRoute
+}
+
+const ApiTeamRouteChildren: ApiTeamRouteChildren = {
+  ApiTeamIdRoute: ApiTeamIdRoute,
+}
+
+const ApiTeamRouteWithChildren =
+  ApiTeamRoute._addFileChildren(ApiTeamRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   ManagerRoute: ManagerRoute,
   OwnerRoute: OwnerRoute,
   ApiGalleryRoute: ApiGalleryRoute,
@@ -633,6 +704,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTableProfileRoute: ApiTableProfileRoute,
   ApiTableSessionsRoute: ApiTableSessionsRoute,
   ApiTablesRoute: ApiTablesRouteWithChildren,
+  ApiTeamRoute: ApiTeamRouteWithChildren,
   TQrSlugRoute: TQrSlugRoute,
   ApiManagerAuthRoute: ApiManagerAuthRoute,
   ApiManagerRealtimeRoute: ApiManagerRealtimeRoute,

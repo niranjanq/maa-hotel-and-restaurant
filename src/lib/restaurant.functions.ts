@@ -49,6 +49,11 @@ export const getMenu = createServerFn({ method: 'GET' }).handler(async (): Promi
 export const placeOrder = createServerFn({ method: 'POST' })
   .validator(orderInput)
   .handler(async ({ data }) => {
+    const { getIstScheduleStatus } = await import('./ist-schedule');
+    const ist = getIstScheduleStatus();
+    if (!ist.isOpen) {
+      throw new Error(ist.message);
+    }
     const { createQrOrder, getActiveTableByNumber } = await import('./neon-db.server');
     const { publishOrderEvent } = await import('./qr-events.server');
     const table = await getActiveTableByNumber(data.table);

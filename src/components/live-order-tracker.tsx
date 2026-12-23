@@ -198,11 +198,20 @@ function SingleOrderTrackerCard({
       </div>
 
       {isCancelled ? (
-        <div className="tracker-cancelled-banner">
+        <div className="tracker-cancelled-banner" role="status">
           <XCircle size={18} />
           <div>
-            <strong>Order Cancelled</strong>
-            <p>Please speak with your server if you need assistance.</p>
+            <strong>
+              Order Cancelled ·{' '}
+              {new Date(order.cancelled_at ?? order.updated_at).toLocaleTimeString([], {
+                hour: 'numeric',
+                minute: '2-digit',
+              })}
+            </strong>
+            <p>
+              {order.cancellation_reason?.trim() ||
+                'Cancelled by the restaurant. Please speak with your server if you need assistance.'}
+            </p>
           </div>
         </div>
       ) : (

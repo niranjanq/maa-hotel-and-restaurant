@@ -4,6 +4,7 @@ import { isManagerAuthenticated, unauthorizedManagerResponse } from '@/lib/manag
 import {
   createGalleryImage,
   deleteGalleryImage,
+  GalleryLimitError,
   listGalleryImages,
   TableNotFoundError,
   updateGalleryImage,
@@ -16,8 +17,9 @@ const createSchema = z.object({
   width: z.number().int().min(1).max(10000),
   height: z.number().int().min(1).max(10000),
   caption: z.string().trim().max(200).optional().default(''),
-  category: z.string().trim().max(60).optional().default('restaurant'),
+  category: z.string().trim().max(60).optional().default('AMBIENCE'),
   is_featured_hero: z.boolean().optional().default(false),
+  sort_order: z.number().int().min(0).max(100).optional(),
 });
 
 const patchSchema = z.object({
@@ -53,8 +55,15 @@ export const Route = createFileRoute('/api/gallery')({
             { status: 400 },
           );
         }
-        const image = await createGalleryImage(parsed.data);
-        return Response.json({ image }, { status: 201 });
+        try {
+          const image = await createGalleryImage(parsed.data);
+          return Response.json({ image }, { status: 201 });
+        } catch (err) {
+          if (err instanceof GalleryLimitError || (err instanceof Error && err.message.includes('15-photo'))) {
+            return Response.json({ error: err.message }, { status: 409 });
+          }
+          return Response.json({ error: 'Could not save gallery image.' }, { status: 500 });
+        }
       },
       PATCH: async ({ request }) => {
         if (!isManagerAuthenticated(request)) return unauthorizedManagerResponse();

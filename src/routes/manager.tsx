@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { OrderCheckStubCard } from '@/components/OrderCheckStubCard';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { uploadCompressedWebP } from '@/lib/image-compress';
@@ -36,6 +37,7 @@ import {
   getNextPrimaryStatus,
   getOrderStatusLabel,
   getTableOccupancy,
+  MAX_GALLERY_IMAGES,
   ORDER_PIPELINE_STAGES,
   type ActiveTableProfile,
   type GalleryImage,
@@ -44,6 +46,8 @@ import {
   type PaidSessionHistoryItem,
   type QrOrderWithItems,
   type RestaurantTable,
+  type TeamMember,
+  type TeamMemberGroup,
 } from '@/lib/qr-types';
 
 export const Route = createFileRoute('/manager')({
@@ -75,11 +79,14 @@ function formatTicketText(order: QrOrderWithItems): string {
 function ManagerPage() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
+  const [authStep, setAuthStep] = useState<'credentials' | 'pin'>('credentials');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [pin, setPin] = useState('');
   const [authError, setAuthError] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
 
-  const [tab, setTab] = useState<'orders' | 'history' | 'tables' | 'menu' | 'gallery'>('orders');
+  const [tab, setTab] = useState<'orders' | 'history' | 'tables' | 'menu' | 'gallery' | 'team'>('orders');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [orders, setOrders] = useState<QrOrderWithItems[]>([]);
   const [activeSessions, setActiveSessions] = useState<ActiveTableProfile[]>([]);
@@ -87,6 +94,26 @@ function ManagerPage() {
   const [tables, setTables] = useState<RestaurantTable[]>([]);
   const [menuItems, setMenuItems] = useState<NeonMenuItem[]>([]);
   const [gallery, setGallery] = useState<GalleryImage[]>([]);
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+  const [teamForm, setTeamForm] = useState<{
+    id: string | null;
+    name: string;
+    role_title: string;
+    group_type: TeamMemberGroup;
+    bio_or_specialty: string;
+    sort_order: string;
+    is_visible: boolean;
+  }>({
+    id: null,
+    name: '',
+    role_title: '',
+    group_type: 'CHEF',
+    bio_or_specialty: '',
+    sort_order: '0',
+    is_visible: true,
+  });
+  const [teamBusy, setTeamBusy] = useState(false);
+  const [teamUploadingId, setTeamUploadingId] = useState<string | null>(null);
 
   const [showArchived, setShowArchived] = useState(false);
   const [selectedTableFilter, setSelectedTableFilter] = useState<number | null>(null);
@@ -142,8 +169,9 @@ function ManagerPage() {
 
   // Gallery upload state
   const [galleryCaption, setGalleryCaption] = useState('');
-  const [galleryCategory, setGalleryCategory] = useState('restaurant');
+  const [galleryCategory, setGalleryCategory] = useState<'AMBIENCE' | 'DISHES'>('AMBIENCE');
   const [galleryUploading, setGalleryUploading] = useState(false);
+  const [galleryProgress, setGalleryProgress] = useState('');
 
   // Notification chime (Freesound audio + Web Audio API fallback)
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -213,12 +241,13 @@ function ManagerPage() {
   }, [unlockAudio]);
 
   const loadData = useCallback(async () => {
-    const [ordersRes, tablesRes, menuRes, galleryRes, sessionsRes] = await Promise.all([
+    const [ordersRes, tablesRes, menuRes, galleryRes, sessionsRes, teamRes] = await Promise.all([
       fetch('/api/orders'),
       fetch('/api/tables?archived=true'),
       fetch('/api/menu?all=true'),
       fetch('/api/gallery?all=true'),
       fetch('/api/table-sessions'),
+      fetch('/api/team?all=true'),
     ]);
 
     if (ordersRes.status === 401 || tablesRes.status === 401) {
@@ -274,14 +303,22 @@ function ManagerPage() {
       setActiveSessions(sData.activeSessions ?? []);
       setPaidHistory(sData.paidHistory ?? []);
     }
+    if (teamRes.ok) {
+      const tmData = (await teamRes.json()) as { members: TeamMember[] };
+      setTeamMembers(tmData.members ?? []);
+    }
   }, [playChime]);
 
   useEffect(() => {
     let active = true;
     fetch('/api/manager/auth')
-      .then(r => r.json() as Promise<{ authenticated: boolean }>)
+      .then(r => r.json() as Promise<{ authenticated: boolean; pendingPin?: boolean }>)
       .then(d => {
-        if (active) setAuthenticated(d.authenticated);
+        if (!active) return;
+        setAuthenticated(d.authenticated);
+        if (!d.authenticated && d.pendingPin) {
+          setAuthStep('pin');
+        }
       })
       .catch(() => {
         if (active) setAuthenticated(false);
@@ -477,7 +514,7 @@ function ManagerPage() {
     return Array.from(groups.values()).sort((a, b) => a.tableNumber - b.tableNumber);
   }, [filteredOrders]);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleCredentialsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     unlockAudio();
     setAuthBusy(true);
@@ -486,14 +523,54 @@ function ManagerPage() {
       const res = await fetch('/api/manager/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin }),
+        body: JSON.stringify({ step: 'credentials', username, password }),
       });
-      const data = (await res.json().catch(() => null)) as { authenticated?: boolean; error?: string } | null;
-      if (!res.ok || !data?.authenticated) {
-        setAuthError(data?.error ?? 'Invalid PIN.');
+      const data = (await res.json().catch(() => null)) as {
+        authenticated?: boolean;
+        step?: string;
+        error?: string;
+      } | null;
+      if (!res.ok || data?.step !== 'pin_required') {
+        setAuthError(data?.error ?? 'Invalid username or password.');
         return;
       }
+      setPassword('');
       setPin('');
+      setAuthStep('pin');
+    } catch {
+      setAuthError('Unable to reach server.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handlePinSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    unlockAudio();
+    setAuthBusy(true);
+    setAuthError('');
+    try {
+      const res = await fetch('/api/manager/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ step: 'pin', pin }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        authenticated?: boolean;
+        resetToCredentials?: boolean;
+        error?: string;
+      } | null;
+      if (!res.ok || !data?.authenticated) {
+        if (data?.resetToCredentials) {
+          setAuthStep('credentials');
+          setPin('');
+        }
+        setAuthError(data?.error ?? 'Invalid manager PIN.');
+        return;
+      }
+      setUsername('');
+      setPin('');
+      setAuthStep('credentials');
       setAuthenticated(true);
     } catch {
       setAuthError('Unable to reach server.');
@@ -505,18 +582,26 @@ function ManagerPage() {
   const handleLogout = async () => {
     await fetch('/api/manager/auth', { method: 'DELETE' });
     setAuthenticated(false);
+    setAuthStep('credentials');
     setOrders([]);
     setTables([]);
   };
 
-  const handleOrderStatus = async (orderId: string, status: OrderStatus) => {
+  const handleOrderStatus = async (
+    orderId: string,
+    status: OrderStatus,
+    cancellationReason?: string,
+  ) => {
     unlockAudio();
     setActionError('');
     setConfirmingAction(null);
     const res = await fetch(`/api/orders/${orderId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({
+        status,
+        ...(cancellationReason ? { cancellation_reason: cancellationReason } : {}),
+      }),
     });
     if (!res.ok) {
       const payload = (await res.json().catch(() => null)) as { error?: string } | null;
@@ -771,28 +856,27 @@ function ManagerPage() {
     await loadData();
   };
 
-  /* ---- Gallery WebP Compression Upload ---- */
-  const handleGalleryUpload = async (file: File) => {
+  /* ---- Gallery WebP Compression Batch Upload (Max 15) ---- */
+  const handleGalleryBatch = async (files: File[]) => {
+    const remainingSlots = MAX_GALLERY_IMAGES - gallery.length;
+    if (remainingSlots <= 0) {
+      setActionError(`Gallery is at the ${MAX_GALLERY_IMAGES}-photo maximum. Delete an existing photo first.`);
+      return;
+    }
     setGalleryUploading(true);
     setActionError('');
+    setGalleryProgress(`0/${Math.min(files.length, remainingSlots)}`);
     try {
-      const uploaded = await uploadCompressedWebP(file, 'gallery');
-      const res = await fetch('/api/gallery', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          image_url: uploaded.image_url,
-          storage_key: uploaded.storage_key,
-          blur_placeholder: uploaded.blur_placeholder,
-          width: uploaded.width,
-          height: uploaded.height,
-          caption: galleryCaption,
-          category: galleryCategory,
-        }),
+      const { processAndUploadGalleryFiles } = await import('@/lib/gallery-media');
+      const result = await processAndUploadGalleryFiles(files, {
+        remainingSlots,
+        category: galleryCategory,
+        isHeroFirst: gallery.length === 0,
+        caption: galleryCaption,
+        onProgress: (done, total) => setGalleryProgress(`${done}/${total}`),
       });
-      if (!res.ok) {
-        const payload = (await res.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error ?? 'Could not save gallery image.');
+      if (result.skippedCount > 0) {
+        setActionError(`Uploaded ${result.uploaded.length} photo(s); ${result.skippedCount} skipped due to the 15-photo cap.`);
       }
       setGalleryCaption('');
       await loadData();
@@ -800,6 +884,7 @@ function ManagerPage() {
       setActionError(err instanceof Error ? err.message : 'Gallery upload failed.');
     } finally {
       setGalleryUploading(false);
+      setGalleryProgress('');
     }
   };
 
@@ -843,23 +928,65 @@ function ManagerPage() {
         </header>
         <main className="owner-login">
           <Lock size={38} />
-          <span className="eyebrow">FLOOR &amp; KITCHEN CONTROL</span>
-          <h1>Enter Manager PIN</h1>
-          <p>Sign in with your manager PIN to view live Neon Realtime orders and manage tables.</p>
-          <form className="manager-pin-form" onSubmit={handleLogin}>
-            <input
-              type="password"
-              inputMode="numeric"
-              autoFocus
-              required
-              placeholder="Enter PIN"
-              value={pin}
-              onChange={e => setPin(e.target.value)}
-            />
-            <Button type="submit" disabled={authBusy}>
-              {authBusy ? 'Unlocking…' : 'Unlock Dashboard'}
-            </Button>
-          </form>
+          <span className="eyebrow">
+            {authStep === 'credentials' ? 'STEP 1 OF 2 · FLOOR & KITCHEN CONTROL' : 'STEP 2 OF 2 · 2-FACTOR PIN'}
+          </span>
+          <h1>{authStep === 'credentials' ? 'Manager Sign In' : 'Enter Security PIN'}</h1>
+          <p>
+            {authStep === 'credentials'
+              ? 'Enter your manager username and password to continue.'
+              : 'Credentials verified. Now enter your manager PIN to unlock the dashboard.'}
+          </p>
+          {authStep === 'credentials' ? (
+            <form className="manager-pin-form" onSubmit={handleCredentialsSubmit}>
+              <input
+                type="text"
+                autoComplete="username"
+                autoFocus
+                required
+                placeholder="Username"
+                value={username}
+                onChange={e => setUsername(e.target.value)}
+              />
+              <input
+                type="password"
+                autoComplete="current-password"
+                required
+                placeholder="Password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+              />
+              <Button type="submit" disabled={authBusy}>
+                {authBusy ? 'Verifying…' : 'Continue to PIN'}
+              </Button>
+            </form>
+          ) : (
+            <form className="manager-pin-form" onSubmit={handlePinSubmit}>
+              <input
+                type="password"
+                inputMode="numeric"
+                autoFocus
+                required
+                placeholder="Enter Manager PIN"
+                value={pin}
+                onChange={e => setPin(e.target.value)}
+              />
+              <Button type="submit" disabled={authBusy}>
+                {authBusy ? 'Unlocking…' : 'Unlock Dashboard'}
+              </Button>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => {
+                  setAuthStep('credentials');
+                  setPin('');
+                  setAuthError('');
+                }}
+              >
+                Use different account
+              </button>
+            </form>
+          )}
           {authError && (
             <p className="form-error" role="alert">
               {authError}
@@ -942,6 +1069,14 @@ function ManagerPage() {
           >
             Gallery ({gallery.length})
           </button>
+          <button
+            role="tab"
+            aria-selected={tab === 'team'}
+            className={tab === 'team' ? 'manager-tab active' : 'manager-tab'}
+            onClick={() => setTab('team')}
+          >
+            Team ({teamMembers.length})
+          </button>
         </div>
 
         <div className="manager-header-actions">
@@ -1005,6 +1140,7 @@ function ManagerPage() {
                     { id: 'tables', label: 'Tables & QR', count: activeTables.length },
                     { id: 'menu', label: 'Menu & Photos', count: menuItems.length },
                     { id: 'gallery', label: 'Gallery', count: gallery.length },
+                    { id: 'team', label: 'Team', count: teamMembers.length },
                   ] as const
                 ).map((item, idx) => (
                   <motion.button
@@ -1211,9 +1347,24 @@ function ManagerPage() {
                       </div>
                       <div className="master-tab-orders">
                         {tabGroup.orders.map(o => (
-                          <pre key={o.id} className="manager-ticket-text">
-                            {formatTicketText(o)}
-                          </pre>
+                          <OrderCheckStubCard
+                            key={o.id}
+                            order={o}
+                            mode="manager"
+                            isPulsing={Boolean(pulsingOrderIds[o.id])}
+                            confirmingTarget={
+                              confirmingAction?.orderId === o.id ? confirmingAction.target : null
+                            }
+                            onRequestConfirm={(orderId, target) =>
+                              setConfirmingAction({ orderId, target })
+                            }
+                            onAdvanceStatus={(orderId, nextStage) =>
+                              void handleOrderStatus(orderId, nextStage)
+                            }
+                            onCancelOrder={(orderId, reason) =>
+                              void handleOrderStatus(orderId, 'CANCELLED', reason)
+                            }
+                          />
                         ))}
                       </div>
                       <div className="ticket-actions">
@@ -1268,103 +1419,24 @@ function ManagerPage() {
               ) : (
                 <div className="manager-orders-grid">
                   {filteredOrders.map(order => (
-                    <article
+                    <OrderCheckStubCard
                       key={order.id}
-                      className={`kitchen-order manager-ticket ${order.status.toLowerCase()} ${
-                        pulsingOrderIds[order.id] ? 'pulse-new' : ''
-                      }`}
-                    >
-                      <div className="panel-title">
-                        <div>
-                          <strong>{order.order_code}</strong>
-                          <small className="ticket-time">
-                            {' '}
-                            · {new Date(order.created_at).toLocaleTimeString()}
-                          </small>
-                        </div>
-                        <span className={`order-status-pill ${order.status.toLowerCase()}`}>
-                          {getOrderStatusLabel(order.status)}
-                        </span>
-                      </div>
-
-                      <pre className="manager-ticket-text">{formatTicketText(order)}</pre>
-
-                      {/* Read-only forward stage trail */}
-                      {order.status !== 'CANCELLED' && (
-                        <div className="ticket-stage-trail" aria-label="Order progress">
-                          {ORDER_PIPELINE_STAGES.map((stage, idx) => {
-                            const curIdx = ORDER_PIPELINE_STAGES.indexOf(order.status);
-                            const done = idx < curIdx || order.status === 'PAID';
-                            const current = idx === curIdx && order.status !== 'PAID';
-                            return (
-                              <span
-                                key={stage}
-                                className={`stage-chip ${done ? 'done' : ''} ${current ? 'current' : ''}`}
-                              >
-                                {done ? '✓ ' : ''}
-                                {getOrderStatusLabel(stage)}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      <div className="ticket-actions">
-                        {(() => {
-                          const nextStage = getNextPrimaryStatus(order.status);
-                          if (!nextStage) return null;
-                          const labels: Record<OrderStatus, string> = {
-                            NEW: 'New',
-                            RECEIVED: 'Receive Order',
-                            PREPARING: 'Send to Kitchen (Preparing)',
-                            SERVED: 'Mark Served',
-                            PAID: 'Mark Paid',
-                            CANCELLED: 'Cancel',
-                          };
-                          const needsConfirm = nextStage === 'PAID';
-                          const isConfirming =
-                            needsConfirm &&
-                            confirmingAction?.orderId === order.id &&
-                            confirmingAction.target === 'PAID';
-                          return (
-                            <Button
-                              size="sm"
-                              onClick={() => {
-                                if (needsConfirm && !isConfirming) {
-                                  setConfirmingAction({ orderId: order.id, target: 'PAID' });
-                                  return;
-                                }
-                                void handleOrderStatus(order.id, nextStage);
-                              }}
-                            >
-                              {isConfirming ? 'Confirm Paid?' : labels[nextStage]}
-                            </Button>
-                          );
-                        })()}
-
-                        {canTransitionStatus(order.status, 'CANCELLED') && (
-                          <button
-                            type="button"
-                            className="ticket-cancel-btn"
-                            onClick={() => {
-                              const isConfirming =
-                                confirmingAction?.orderId === order.id &&
-                                confirmingAction.target === 'CANCELLED';
-                              if (!isConfirming) {
-                                setConfirmingAction({ orderId: order.id, target: 'CANCELLED' });
-                                return;
-                              }
-                              void handleOrderStatus(order.id, 'CANCELLED');
-                            }}
-                          >
-                            {confirmingAction?.orderId === order.id &&
-                            confirmingAction.target === 'CANCELLED'
-                              ? 'Confirm Cancel?'
-                              : 'Cancel'}
-                          </button>
-                        )}
-                      </div>
-                    </article>
+                      order={order}
+                      mode="manager"
+                      isPulsing={Boolean(pulsingOrderIds[order.id])}
+                      confirmingTarget={
+                        confirmingAction?.orderId === order.id ? confirmingAction.target : null
+                      }
+                      onRequestConfirm={(orderId, target) =>
+                        setConfirmingAction({ orderId, target })
+                      }
+                      onAdvanceStatus={(orderId, nextStage) =>
+                        void handleOrderStatus(orderId, nextStage)
+                      }
+                      onCancelOrder={(orderId, reason) =>
+                        void handleOrderStatus(orderId, 'CANCELLED', reason)
+                      }
+                    />
                   ))}
                 </div>
               )}
@@ -1529,12 +1601,45 @@ function ManagerPage() {
         )}
 
         {tab === 'gallery' && (
-          <section className="workspace-panel">
+          <section
+            className="workspace-panel space-y-4"
+            onPaste={e => {
+              const items = Array.from(e.clipboardData?.items ?? []);
+              const pasted = items
+                .filter(it => it.type.startsWith('image/'))
+                .map(it => it.getAsFile())
+                .filter((f): f is File => Boolean(f));
+              if (pasted.length > 0) {
+                e.preventDefault();
+                void handleGalleryBatch(pasted);
+              }
+            }}
+            onDragOver={e => e.preventDefault()}
+            onDrop={e => {
+              e.preventDefault();
+              const dropped = Array.from(e.dataTransfer?.files ?? []).filter(f =>
+                f.type.startsWith('image/'),
+              );
+              if (dropped.length > 0) void handleGalleryBatch(dropped);
+            }}
+          >
             <div className="panel-title manager-tables-toolbar">
               <div>
-                <h2>Restaurant Gallery</h2>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h2>Restaurant Gallery</h2>
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      gallery.length >= MAX_GALLERY_IMAGES
+                        ? 'bg-[#faebd0] text-[#8A5006]'
+                        : 'maa-recessed-mint text-[#056B56]'
+                    }`}
+                  >
+                    {gallery.length} / {MAX_GALLERY_IMAGES} Photos
+                  </span>
+                </div>
                 <p className="menu-footnote">
-                  Browser-compressed to WebP (max 1600px @ 0.80) + 20px blur placeholder in Neon Object Storage.
+                  Paste (Ctrl+V), drag &amp; drop, or select up to 15 photos. Auto-resized (1400px hero /
+                  1080px tiles) &amp; compressed to WebP (&le;350 KB) with 24px blur placeholders.
                 </p>
               </div>
               <div className="manager-table-buttons">
@@ -1544,27 +1649,41 @@ function ManagerPage() {
                   value={galleryCaption}
                   onChange={e => setGalleryCaption(e.target.value)}
                 />
-                <Select value={galleryCategory} onValueChange={setGalleryCategory}>
+                <Select
+                  value={galleryCategory}
+                  onValueChange={v => setGalleryCategory(v as 'AMBIENCE' | 'DISHES')}
+                >
                   <SelectTrigger aria-label="Gallery category" style={{ width: '140px' }}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="restaurant">Restaurant</SelectItem>
-                    <SelectItem value="food">Food</SelectItem>
-                    <SelectItem value="beach">Coastal</SelectItem>
+                    <SelectItem value="AMBIENCE">Ambience</SelectItem>
+                    <SelectItem value="DISHES">Dishes</SelectItem>
                   </SelectContent>
                 </Select>
-                <label className="upload-btn-label">
+                <label
+                  className="upload-btn-label"
+                  style={
+                    gallery.length >= MAX_GALLERY_IMAGES
+                      ? { opacity: 0.55, pointerEvents: 'none' }
+                      : undefined
+                  }
+                >
                   <ImagePlus size={15} />
-                  {galleryUploading ? 'Compressing & Uploading…' : 'Upload Photo'}
+                  {galleryUploading
+                    ? `Compressing & Uploading (${galleryProgress})…`
+                    : gallery.length >= MAX_GALLERY_IMAGES
+                      ? '15 / 15 Cap Reached'
+                      : 'Upload / Drop Photos'}
                   <input
                     type="file"
                     accept="image/*"
-                    disabled={galleryUploading}
+                    multiple
+                    disabled={galleryUploading || gallery.length >= MAX_GALLERY_IMAGES}
                     hidden
                     onChange={e => {
-                      const file = e.target.files?.[0];
-                      if (file) void handleGalleryUpload(file);
+                      const files = Array.from(e.target.files ?? []);
+                      if (files.length > 0) void handleGalleryBatch(files);
                       e.currentTarget.value = '';
                     }}
                   />
@@ -1656,6 +1775,272 @@ function ManagerPage() {
                 ))}
               </div>
             )}
+          </section>
+        )}
+
+        {tab === 'team' && (
+          <section className="workspace-panel space-y-6">
+            <div className="panel-title">
+              <div>
+                <h2>Owner, Chefs &amp; Dining Team</h2>
+                <p className="menu-footnote">
+                  Manage who appears on the About Us page. Photos are compressed to WebP (800px) in
+                  your browser and stored in Neon Object Storage.
+                </p>
+              </div>
+            </div>
+
+            <form
+              className="maa-recessed p-4 sm:p-5 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+              onSubmit={async e => {
+                e.preventDefault();
+                if (!teamForm.name.trim() || !teamForm.role_title.trim()) return;
+                setTeamBusy(true);
+                setActionError('');
+                try {
+                  const payload = {
+                    name: teamForm.name.trim(),
+                    role_title: teamForm.role_title.trim(),
+                    group_type: teamForm.group_type,
+                    bio_or_specialty: teamForm.bio_or_specialty.trim() || null,
+                    sort_order: Number(teamForm.sort_order) || 0,
+                    is_visible: teamForm.is_visible,
+                  };
+                  const res = await fetch(
+                    teamForm.id ? `/api/team/${teamForm.id}` : '/api/team',
+                    {
+                      method: teamForm.id ? 'PATCH' : 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(payload),
+                    },
+                  );
+                  if (!res.ok) {
+                    const err = (await res.json().catch(() => ({}))) as { error?: string };
+                    throw new Error(err.error || 'Could not save team member.');
+                  }
+                  setTeamForm({
+                    id: null,
+                    name: '',
+                    role_title: '',
+                    group_type: 'CHEF',
+                    bio_or_specialty: '',
+                    sort_order: '0',
+                    is_visible: true,
+                  });
+                  await loadData();
+                } catch (err) {
+                  setActionError(err instanceof Error ? err.message : 'Save failed.');
+                } finally {
+                  setTeamBusy(false);
+                }
+              }}
+            >
+              <label className="text-xs font-medium text-[#52645E] space-y-1">
+                <span>Full Name</span>
+                <input
+                  required
+                  value={teamForm.name}
+                  onChange={e => setTeamForm(f => ({ ...f, name: e.target.value }))}
+                  placeholder="e.g. Chef Ramesh Sahoo"
+                  className="w-full rounded-xl border border-[#d9d0c0] bg-white px-3 py-2 text-sm text-[#10231C]"
+                />
+              </label>
+              <label className="text-xs font-medium text-[#52645E] space-y-1">
+                <span>Role / Title</span>
+                <input
+                  required
+                  value={teamForm.role_title}
+                  onChange={e => setTeamForm(f => ({ ...f, role_title: e.target.value }))}
+                  placeholder="e.g. Head Chef"
+                  className="w-full rounded-xl border border-[#d9d0c0] bg-white px-3 py-2 text-sm text-[#10231C]"
+                />
+              </label>
+              <label className="text-xs font-medium text-[#52645E] space-y-1">
+                <span>Group</span>
+                <select
+                  value={teamForm.group_type}
+                  onChange={e =>
+                    setTeamForm(f => ({ ...f, group_type: e.target.value as TeamMemberGroup }))
+                  }
+                  className="w-full rounded-xl border border-[#d9d0c0] bg-white px-3 py-2 text-sm text-[#10231C]"
+                >
+                  <option value="OWNER">Owner &amp; Host</option>
+                  <option value="CHEF">Chef</option>
+                  <option value="STAFF">Dining Staff</option>
+                </select>
+              </label>
+              <label className="text-xs font-medium text-[#52645E] space-y-1">
+                <span>Display Order</span>
+                <input
+                  type="number"
+                  value={teamForm.sort_order}
+                  onChange={e => setTeamForm(f => ({ ...f, sort_order: e.target.value }))}
+                  className="w-full rounded-xl border border-[#d9d0c0] bg-white px-3 py-2 text-sm text-[#10231C]"
+                />
+              </label>
+              <label className="text-xs font-medium text-[#52645E] space-y-1 sm:col-span-2 lg:col-span-3">
+                <span>Welcome Note / Culinary Specialty</span>
+                <input
+                  value={teamForm.bio_or_specialty}
+                  onChange={e => setTeamForm(f => ({ ...f, bio_or_specialty: e.target.value }))}
+                  placeholder="e.g. Coastal fish curries, prawn masala, and traditional Odia thalis."
+                  className="w-full rounded-xl border border-[#d9d0c0] bg-white px-3 py-2 text-sm text-[#10231C]"
+                />
+              </label>
+              <div className="flex items-end gap-2">
+                <Button type="submit" disabled={teamBusy} className="flex-1 min-h-[40px]">
+                  <Plus size={15} />
+                  <span>{teamForm.id ? 'Update Member' : 'Add Member'}</span>
+                </Button>
+                {teamForm.id && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                      setTeamForm({
+                        id: null,
+                        name: '',
+                        role_title: '',
+                        group_type: 'CHEF',
+                        bio_or_specialty: '',
+                        sort_order: '0',
+                        is_visible: true,
+                      })
+                    }
+                  >
+                    Cancel
+                  </Button>
+                )}
+              </div>
+            </form>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {teamMembers.map(member => (
+                <article key={member.id} className="maa-card-md p-4 flex flex-col gap-3">
+                  <div className="flex items-start gap-3">
+                    <div className="h-20 w-16 shrink-0 overflow-hidden rounded-t-full rounded-b-xl bg-[#efe8dc] border border-white flex items-center justify-center">
+                      {member.image_url ? (
+                        <img
+                          src={member.image_url}
+                          alt={member.name}
+                          className="h-full w-full object-cover object-top"
+                        />
+                      ) : (
+                        <span className="text-xs font-semibold text-[#7D6640]">No Photo</span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="maa-recessed-sand px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider text-[#8B6A37]">
+                          {member.group_type}
+                        </span>
+                        <span className="text-[11px] text-[#64756F]">
+                          {member.is_visible ? 'Visible' : 'Hidden'}
+                        </span>
+                      </div>
+                      <h3 className="font-serif text-lg font-medium text-[#10231C] truncate">
+                        {member.name}
+                      </h3>
+                      <p className="text-xs font-medium text-[#056B56]">{member.role_title}</p>
+                    </div>
+                  </div>
+
+                  {member.bio_or_specialty && (
+                    <p className="text-xs text-[#52645E] line-clamp-2">{member.bio_or_specialty}</p>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <label className="maa-pod px-3 py-1.5 rounded-xl text-xs font-medium cursor-pointer inline-flex items-center gap-1.5">
+                      <Upload size={13} />
+                      <span>
+                        {teamUploadingId === member.id ? 'Uploading...' : 'Portrait'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        disabled={teamUploadingId === member.id}
+                        onChange={async e => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (!file) return;
+                          setTeamUploadingId(member.id);
+                          setActionError('');
+                          try {
+                            const uploaded = await uploadCompressedWebP(file, 'team');
+                            const res = await fetch(`/api/team/${member.id}`, {
+                              method: 'PATCH',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                image_url: uploaded.image_url,
+                                storage_key: uploaded.storage_key,
+                                blur_placeholder: uploaded.blur_placeholder ?? null,
+                              }),
+                            });
+                            if (!res.ok) throw new Error('Failed to save portrait.');
+                            await loadData();
+                          } catch (err) {
+                            setActionError(
+                              err instanceof Error ? err.message : 'Portrait upload failed.',
+                            );
+                          } finally {
+                            setTeamUploadingId(null);
+                          }
+                        }}
+                      />
+                    </label>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setTeamForm({
+                          id: member.id,
+                          name: member.name,
+                          role_title: member.role_title,
+                          group_type: member.group_type,
+                          bio_or_specialty: member.bio_or_specialty ?? '',
+                          sort_order: String(member.sort_order),
+                          is_visible: member.is_visible,
+                        })
+                      }
+                    >
+                      <Edit3 size={13} />
+                      <span>Edit</span>
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={async () => {
+                        await fetch(`/api/team/${member.id}`, {
+                          method: 'PATCH',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ is_visible: !member.is_visible }),
+                        });
+                        await loadData();
+                      }}
+                    >
+                      {member.is_visible ? 'Hide' : 'Show'}
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={async () => {
+                        await fetch(`/api/team/${member.id}`, { method: 'DELETE' });
+                        await loadData();
+                      }}
+                    >
+                      <Trash2 size={13} />
+                    </Button>
+                  </div>
+                </article>
+              ))}
+            </div>
           </section>
         )}
       </main>

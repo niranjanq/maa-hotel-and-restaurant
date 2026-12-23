@@ -17,6 +17,8 @@ import {
   type TableSessionSource,
   type TableSessionStatus,
   type TableSessionSummary,
+  type TeamMember,
+  type TeamMemberGroup,
 } from './qr-types';
 
 const globalForLocal = globalThis as unknown as {
@@ -139,6 +141,20 @@ function getLocalDb(): DatabaseSync {
       caption TEXT NOT NULL DEFAULT '',
       category TEXT NOT NULL DEFAULT 'restaurant',
       is_featured_hero INTEGER NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      is_visible INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS team_members (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      role_title TEXT NOT NULL,
+      group_type TEXT NOT NULL DEFAULT 'CHEF',
+      bio_or_specialty TEXT NOT NULL DEFAULT '',
+      image_url TEXT,
+      storage_key TEXT NOT NULL DEFAULT '',
+      blur_placeholder TEXT NOT NULL DEFAULT '',
       sort_order INTEGER NOT NULL DEFAULT 0,
       is_visible INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL
@@ -610,7 +626,7 @@ export const localFallbackDb = {
     };
   },
 
-  updateQrOrderStatus(id: string, status: OrderStatus): QrOrderWithItems {
+  updateQrOrderStatus(id: string, status: OrderStatus, cancellationReason?: string): QrOrderWithItems {
     const db = getLocalDb();
     const existing = db.prepare('SELECT * FROM orders WHERE id = ?').get(id) as Record<string, unknown> | undefined;
     if (!existing) throw new Error('ORDER_404:Order not found.');
@@ -628,8 +644,23 @@ export const localFallbackDb = {
             ? ', served_at = ?'
             : status === 'PAID'
               ? ', paid_at = ?'
-              : '';
-    if (tsCol) {
+              : status === 'CANCELLED'
+                ? ', cancelled_at = ?, cancellation_reason = ?'
+                : '';
+    if (status === 'CANCELLED') {
+      try {
+        db.exec('ALTER TABLE orders ADD COLUMN cancellation_reason TEXT; ALTER TABLE orders ADD COLUMN cancelled_at TEXT;');
+      } catch {
+        // Columns already exist
+      }
+      db.prepare(`UPDATE orders SET status = ?, updated_at = ?${tsCol} WHERE id = ?`).run(
+        status,
+        now,
+        now,
+        (cancellationReason ?? '').trim() || null,
+        id,
+      );
+    } else if (tsCol) {
       db.prepare(`UPDATE orders SET status = ?, updated_at = ?${tsCol} WHERE id = ?`).run(status, now, now, id);
     } else {
       db.prepare(`UPDATE orders SET status = ?, updated_at = ? WHERE id = ?`).run(status, now, id);
@@ -869,13 +900,18 @@ export const localFallbackDb = {
     caption?: string | undefined;
     category?: string | undefined;
     is_featured_hero?: boolean | undefined;
+    sort_order?: number | undefined;
   }): GalleryImage {
     const db = getLocalDb();
+    const rowCount = db.prepare('SELECT COUNT(*) AS cnt FROM gallery_images').get() as { cnt: number };
+    if ((rowCount?.cnt ?? 0) >= 15) {
+      throw new Error('Gallery is at the 15-photo maximum.');
+    }
     const id = randomUUID();
     const now = new Date().toISOString();
     db.prepare(
-      `INSERT INTO gallery_images (id, image_url, storage_key, blur_placeholder, width, height, caption, category, is_featured_hero, is_visible, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+      `INSERT INTO gallery_images (id, image_url, storage_key, blur_placeholder, width, height, caption, category, is_featured_hero, sort_order, is_visible, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
     ).run(
       id,
       input.image_url.trim(),
@@ -884,8 +920,9 @@ export const localFallbackDb = {
       input.width,
       input.height,
       (input.caption ?? '').trim(),
-      (input.category ?? 'restaurant').trim(),
+      (input.category ?? 'AMBIENCE').trim(),
       input.is_featured_hero ? 1 : 0,
+      input.sort_order ?? rowCount.cnt ?? 0,
       now,
     );
     const row = db.prepare('SELECT * FROM gallery_images WHERE id = ?').get(id) as Record<string, unknown>;
@@ -911,6 +948,108 @@ export const localFallbackDb = {
     const row = db.prepare('SELECT storage_key FROM gallery_images WHERE id = ?').get(id) as { storage_key?: string } | undefined;
     const res = db.prepare('DELETE FROM gallery_images WHERE id = ?').run(id);
     if (res.changes === 0) throw new Error('NOT_FOUND:Gallery image not found.');
+    if (row?.storage_key) void deleteStorageObject(row.storage_key);
+  },
+
+  listTeamMembers(onlyVisible = false): TeamMember[] {
+    const db = getLocalDb();
+    const where = onlyVisible ? 'WHERE is_visible = 1' : '';
+    const rows = db
+      .prepare(
+        `SELECT * FROM team_members ${where}
+         ORDER BY CASE group_type WHEN 'OWNER' THEN 0 WHEN 'CHEF' THEN 1 ELSE 2 END, sort_order ASC, created_at ASC`,
+      )
+      .all() as Record<string, unknown>[];
+    return rows.map(r => ({
+      id: String(r['id']),
+      name: String(r['name']),
+      role_title: String(r['role_title']),
+      group_type: String(r['group_type']) as TeamMemberGroup,
+      bio_or_specialty: String(r['bio_or_specialty'] ?? ''),
+      image_url: r['image_url'] ? String(r['image_url']) : null,
+      storage_key: String(r['storage_key'] ?? ''),
+      blur_placeholder: String(r['blur_placeholder'] ?? ''),
+      sort_order: Number(r['sort_order'] ?? 0),
+      is_visible: Boolean(r['is_visible']),
+      created_at: String(r['created_at']),
+    }));
+  },
+
+  upsertTeamMember(input: {
+    id?: string | undefined;
+    name: string;
+    role_title: string;
+    group_type: TeamMemberGroup;
+    bio_or_specialty?: string | undefined;
+    image_url?: string | null | undefined;
+    storage_key?: string | undefined;
+    blur_placeholder?: string | undefined;
+    sort_order?: number | undefined;
+    is_visible?: boolean | undefined;
+  }): TeamMember {
+    const db = getLocalDb();
+    const now = new Date().toISOString();
+    if (input.id) {
+      const cur = db.prepare('SELECT * FROM team_members WHERE id = ?').get(input.id) as
+        | Record<string, unknown>
+        | undefined;
+      if (!cur) throw new Error('NOT_FOUND:Team member not found.');
+      const prevKey = String(cur['storage_key'] ?? '');
+      const nextKey = input.storage_key !== undefined ? input.storage_key : prevKey;
+      if (prevKey && input.storage_key !== undefined && input.storage_key !== prevKey) {
+        void deleteStorageObject(prevKey);
+      }
+      const nextUrl =
+        input.image_url === undefined
+          ? (cur['image_url'] ? String(cur['image_url']) : null)
+          : input.image_url || null;
+      db.prepare(
+        `UPDATE team_members
+         SET name = ?, role_title = ?, group_type = ?, bio_or_specialty = ?,
+             image_url = ?, storage_key = ?, blur_placeholder = ?, sort_order = ?, is_visible = ?
+         WHERE id = ?`,
+      ).run(
+        input.name.trim(),
+        input.role_title.trim(),
+        input.group_type,
+        (input.bio_or_specialty ?? '').trim(),
+        nextUrl,
+        nextKey,
+        input.blur_placeholder || String(cur['blur_placeholder'] ?? ''),
+        input.sort_order ?? Number(cur['sort_order'] ?? 0),
+        input.is_visible !== undefined ? (input.is_visible ? 1 : 0) : Number(cur['is_visible'] ?? 1),
+        input.id,
+      );
+      return this.listTeamMembers(false).find(m => m.id === input.id)!;
+    }
+
+    const id = randomUUID();
+    db.prepare(
+      `INSERT INTO team_members (id, name, role_title, group_type, bio_or_specialty, image_url, storage_key, blur_placeholder, sort_order, is_visible, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      id,
+      input.name.trim(),
+      input.role_title.trim(),
+      input.group_type,
+      (input.bio_or_specialty ?? '').trim(),
+      input.image_url || null,
+      (input.storage_key ?? '').trim(),
+      input.blur_placeholder ?? '',
+      input.sort_order ?? 0,
+      input.is_visible ?? true ? 1 : 0,
+      now,
+    );
+    return this.listTeamMembers(false).find(m => m.id === id)!;
+  },
+
+  deleteTeamMember(id: string): void {
+    const db = getLocalDb();
+    const row = db.prepare('SELECT storage_key FROM team_members WHERE id = ?').get(id) as
+      | { storage_key?: string }
+      | undefined;
+    const res = db.prepare('DELETE FROM team_members WHERE id = ?').run(id);
+    if (res.changes === 0) throw new Error('NOT_FOUND:Team member not found.');
     if (row?.storage_key) void deleteStorageObject(row.storage_key);
   },
 };

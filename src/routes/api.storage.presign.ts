@@ -5,7 +5,7 @@ import { isOwnerAuthenticated } from '@/lib/owner-auth.server';
 import { createPresignedWebPUpload } from '@/lib/neon-storage.server';
 
 const presignSchema = z.object({
-  folder: z.enum(['menu', 'gallery']),
+  folder: z.enum(['menu', 'gallery', 'team']),
 });
 
 export const Route = createFileRoute('/api/storage/presign')({

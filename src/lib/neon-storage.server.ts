@@ -34,7 +34,7 @@ export function getPublicObjectUrl(storageKey: string): string {
 }
 
 /** Generate a presigned PUT URL for direct browser WebP upload to Neon Object Storage. */
-export async function createPresignedWebPUpload(folder: 'menu' | 'gallery'): Promise<{
+export async function createPresignedWebPUpload(folder: 'menu' | 'gallery' | 'team'): Promise<{
   uploadUrl: string;
   storageKey: string;
   publicUrl: string;

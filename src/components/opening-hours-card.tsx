@@ -26,12 +26,12 @@ function ScrollFlourish({ flip = false }: { flip?: boolean }) {
   );
 }
 
-interface IstStatus {
+export interface IstStatus {
   isWednesday: boolean;
   isOpenNow: boolean;
 }
 
-function getIstScheduleStatus(): IstStatus {
+export function getIstScheduleStatus(): IstStatus {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Kolkata',
     weekday: 'short',
@@ -65,9 +65,22 @@ export function OpeningHoursCard() {
     return () => window.clearInterval(id);
   }, []);
 
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    e.currentTarget.style.setProperty('--mx', `${x.toFixed(1)}%`);
+    e.currentTarget.style.setProperty('--my', `${y.toFixed(1)}%`);
+  };
+
   return (
     <div className="hours-card-wrap">
-      <section className="porcelain-card-hours" aria-label="Opening hours">
+      <section
+        className="porcelain-card-hours maa-sheen-card maa-float-reveal-1"
+        aria-label="Opening hours"
+        onPointerMove={handlePointerMove}
+      >
         <header className="hours-card-header">
           <ScrollFlourish />
           <h2>HOURS</h2>
@@ -75,16 +88,22 @@ export function OpeningHoursCard() {
         </header>
 
         <div className="hours-rows">
-          <div className={!ist.isWednesday ? 'hours-row today' : 'hours-row'}>
-            <span className="hours-day">Mon – Tue, Thu – Sun</span>
+          <div className={`hours-row today ${!ist.isWednesday ? 'is-today-active' : ''}`}>
+            <span className="hours-day">
+              Mon – Tue, Thu – Sun
+              {!ist.isWednesday && <em className="hours-today-tag">Today</em>}
+            </span>
             <span className="hours-leader" aria-hidden="true" />
             <span className="hours-time">
               9:00 <small>AM</small> – 11:00 <small>PM</small>
             </span>
           </div>
 
-          <div className={ist.isWednesday ? 'hours-row today' : 'hours-row'}>
-            <span className="hours-day">Wednesday</span>
+          <div className={`hours-row today ${ist.isWednesday ? 'is-today-active' : ''}`}>
+            <span className="hours-day">
+              Wednesday
+              {ist.isWednesday && <em className="hours-today-tag">Today</em>}
+            </span>
             <span className="hours-leader" aria-hidden="true" />
             <span className="hours-time">
               9:00 <small>AM</small> – 10:30 <small>PM</small>

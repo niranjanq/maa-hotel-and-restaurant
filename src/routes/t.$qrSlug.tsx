@@ -16,10 +16,12 @@ import {
 } from 'lucide-react';
 import { CustomModal } from '@/components/custom-modal';
 import { OrderSuccessLottie } from '@/components/lottie-animations';
+import { MenuCategoryBar } from '@/components/MenuCategoryBar';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ActiveTableProfilePanel, useActiveTableProfile } from '@/components/active-table-profile';
 import { LiveOrderTracker, type TrackedOrderRef } from '@/components/live-order-tracker';
+import { getIstScheduleStatus } from '@/lib/ist-schedule';
 import type { QrOrderWithItems, TableSessionSummary } from '@/lib/qr-types';
 import { saveStoredTableProfile } from '@/lib/table-profile-storage';
 import {
@@ -168,6 +170,12 @@ function TableOrderPage() {
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [istSchedule, setIstSchedule] = useState(() => getIstScheduleStatus());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setIstSchedule(getIstScheduleStatus()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
   const [submitError, setSubmitError] = useState('');
   const [receipt, setReceipt] = useState<QrOrderWithItems | null>(null);
   const [trackedOrders, setTrackedOrders] = useState<TrackedOrderRef[]>(() => readTrackedOrders(qrSlug));
@@ -587,25 +595,15 @@ function TableOrderPage() {
             </div>
           </div>
 
-          <div className="category-list category-jump-bar" aria-label="Menu categories">
-            <button
-              type="button"
-              className={selectedCategory === 'all' ? 'category active' : 'category'}
-              onClick={() => setSelectedCategory('all')}
-            >
-              All ({availableMenu.length})
-            </button>
-            {categoryCounts.map(({ category, count: catCount }) => (
-              <button
-                key={category}
-                type="button"
-                className={selectedCategory === category ? 'category active' : 'category'}
-                onClick={() => setSelectedCategory(curr => (curr === category ? 'all' : category))}
-              >
-                {category} ({catCount})
-              </button>
-            ))}
-          </div>
+          <MenuCategoryBar
+            categories={categoryCounts.map(item => ({ name: item.category, count: item.count }))}
+            totalCount={availableMenu.length}
+            selectedCategory={selectedCategory}
+            allLabel="All dishes"
+            onSelectCategory={catKey =>
+              setSelectedCategory(curr => (catKey === 'all' || curr === catKey ? 'all' : catKey))
+            }
+          />
         </div>
 
         <section className="menu-section page-section qr-menu-section" id="menu">
@@ -984,12 +982,23 @@ function TableOrderPage() {
                   <span>{c.subtotal}</span>
                   <strong>{money(total)}</strong>
                 </div>
+                {!istSchedule.isOpen && (
+                  <div className="maa-recessed p-3.5 rounded-2xl mb-3 text-xs sm:text-sm text-[#10231C]" role="status">
+                    <strong>{istSchedule.message}</strong>
+                    <div className="text-[#52645E] mt-1">Next opening: {istSchedule.nextOpenLabel}</div>
+                  </div>
+                )}
                 {submitError && (
                   <p className="form-error" role="alert">
                     {submitError}
                   </p>
                 )}
-                <button className="primary-button send-order" type="submit" disabled={submitting}>
+                <button
+                  className="primary-button send-order"
+                  type="submit"
+                  disabled={submitting || !istSchedule.isOpen}
+                  aria-disabled={submitting || !istSchedule.isOpen}
+                >
                   {submitting ? c.sending : 'Place Order'}
                   <ArrowRight size={17} />
                 </button>

@@ -1095,3 +1095,1757 @@ body,
 .floor-radar-cell:hover {
   transform: translateY(-2px);
 }
+
+/* ==========================================================================
+   Perforated Coastal Check Stub (<OrderCheckStubCard />)
+   ========================================================================== */
+
+.maa-check-stub-card {
+  position: relative;
+  border-radius: 24px;
+  background: var(--maa-porcelain-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 20px 40px -16px rgba(20, 48, 38, 0.14),
+    0 6px 14px -6px rgba(74, 58, 36, 0.08),
+    inset 0 2.5px 4px #ffffff,
+    inset 0 -10px 18px rgba(174, 156, 128, 0.20);
+  padding: 20px 22px 18px;
+  color: var(--maa-ink);
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+.maa-check-stub-card.pulse-new {
+  animation: ticketPulse 1.4s ease-in-out infinite;
+}
+
+.stub-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.stub-table-cluster {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.stub-table-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 500;
+  color: #10231c;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.stub-order-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stub-order-code {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #10231c;
+}
+
+.stub-order-time {
+  font-size: 11.5px;
+  color: #64756f;
+  font-variant-numeric: tabular-nums;
+}
+
+.stub-status-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 4px 10px -4px rgba(17, 50, 40, 0.14),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95);
+}
+
+.stub-pill-ordered { background: #fde8e8; color: #9b1c1c; }
+.stub-pill-received { background: #e0f2fe; color: #075985; }
+.stub-pill-preparing { background: #faebd0; color: #8a5006; }
+.stub-pill-served { background: #e6ebfa; color: #3730a3; }
+.stub-pill-paid { background: #e6f5ee; color: #056b56; }
+.stub-pill-cancelled { background: #f3eeee; color: #6b5353; }
+
+.stub-guest-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #5a6c66;
+  overflow-wrap: anywhere;
+}
+
+.stub-flourish-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 10px;
+}
+
+.stub-flourish-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(179, 146, 92, 0.28);
+}
+
+.stub-flourish-svg {
+  flex-shrink: 0;
+}
+
+.stub-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stub-item-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 0;
+  min-width: 0;
+}
+
+.stub-item-qty {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #10231c;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.stub-item-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #1c2f28;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stub-item-leader,
+.stub-total-leader {
+  flex: 1;
+  min-width: 14px;
+  height: 1px;
+  background: rgba(179, 146, 92, 0.3);
+  align-self: center;
+  margin: 0 2px;
+}
+
+.stub-item-price {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #10231c;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.stub-total-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-top: 1px solid rgba(179, 146, 92, 0.25);
+  padding-top: 10px;
+  margin-top: 8px;
+}
+
+.stub-total-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: #10231c;
+  flex-shrink: 0;
+}
+
+.stub-total-leader {
+  background: rgba(179, 146, 92, 0.35);
+}
+
+.stub-total-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: #10231c;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* Die-Cut Perforated Tear Line & Semicircular Side Notches */
+.maa-stub-divider {
+  position: relative;
+  margin: 18px 0;
+  border-top: 1.5px dashed rgba(179, 146, 92, 0.48);
+}
+
+.maa-stub-divider::before,
+.maa-stub-divider::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--maa-canvas);
+}
+
+.maa-stub-divider::before {
+  left: -34px;
+  box-shadow: inset -2px 0 4px rgba(74, 58, 36, 0.12);
+}
+
+.maa-stub-divider::after {
+  right: -34px;
+  box-shadow: inset 2px 0 4px rgba(74, 58, 36, 0.12);
+}
+
+/* 5-Node Coastal Timeline */
+.stub-timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  align-items: start;
+}
+
+.stub-timeline-rail {
+  position: absolute;
+  top: 11px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: rgba(17, 50, 40, 0.14);
+  z-index: 0;
+}
+
+.stub-timeline-rail-fill {
+  height: 100%;
+  background: #056b56;
+  transition: width 0.3s ease;
+}
+
+.stub-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.stub-node-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #faf8f3;
+  border: 1.5px solid rgba(17, 50, 40, 0.18);
+  color: #056b56;
+}
+
+.stub-node.completed .stub-node-circle {
+  background: #e5f5ee;
+  border-color: #056b56;
+}
+
+.stub-node.active .stub-node-circle {
+  width: 24px;
+  height: 24px;
+  margin-top: -1px;
+  background: #f0faf6;
+  border-color: #056b56;
+  box-shadow: 0 0 0 4px rgba(5, 107, 86, 0.14);
+}
+
+.stub-node-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #056b56;
+}
+
+.stub-node-label {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #7c8c86;
+  line-height: 1.1;
+}
+
+.stub-node.completed .stub-node-label {
+  color: #1c2f28;
+  font-weight: 600;
+}
+
+.stub-node.active .stub-node-label {
+  color: #056b56;
+  font-weight: 700;
+}
+
+.stub-cancelled-well {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fbf0f0;
+  border: 1px solid #f5d0d0;
+  color: #8b2626;
+  font-size: 12.5px;
+}
+
+/* Footer Actions & Stamp */
+.stub-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.stub-primary-cta {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(167, 243, 208, 0.24);
+  background: var(--maa-teal-jewel-bg);
+  box-shadow: var(--maa-jewel-shadow);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s ease;
+}
+
+.stub-primary-cta:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.stub-cancel-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #f3c8c8;
+  background: #fef5f5;
+  color: #9b1c1c;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stub-elapsed-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--maa-recessed-sand-bg);
+  border: 1px solid rgba(17, 50, 40, 0.08);
+  font-size: 12px;
+  font-weight: 600;
+  color: #5a6c66;
+  font-variant-numeric: tabular-nums;
+}
+
+.stub-footer-paid {
+  align-items: center;
+}
+
+.stub-paid-stamp {
+  transform: rotate(-6deg);
+  flex-shrink: 0;
+}
+
+.stub-settled-meta {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5a6c66;
+  font-variant-numeric: tabular-nums;
+}
+
+.stub-customer-live-msg {
+  margin-top: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #056b56;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .maa-check-stub-card {
+    padding: 16px 16px 14px;
+    border-radius: 20px;
+  }
+  .maa-stub-divider::before { left: -28px; }
+  .maa-stub-divider::after { right: -28px; }
+  .stub-table-title { font-size: 22px; }
+  .stub-node-label { font-size: 9.5px; }
+}
+
+/* ==========================================================================
+   Floating Coastal Island Navbar + Left Slide-Out Porcelain Drawer
+   ========================================================================== */
+
+.maa-nav-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 14px 16px 8px;
+  pointer-events: none;
+}
+
+.maa-nav-island {
+  pointer-events: auto;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(252, 249, 242, 0.94) 58%, rgba(242, 235, 224, 0.94) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 20px 44px -16px rgba(16, 35, 28, 0.14),
+    0 6px 16px -6px rgba(74, 58, 36, 0.08),
+    inset 0 2.5px 4px rgba(255, 255, 255, 1),
+    inset 0 -7px 14px rgba(174, 156, 128, 0.18);
+  transition: padding 0.28s ease, box-shadow 0.28s ease;
+}
+
+.maa-nav-island--scrolled {
+  padding: 8px 20px;
+  box-shadow:
+    0 26px 54px -14px rgba(16, 35, 28, 0.2),
+    0 10px 22px -6px rgba(74, 58, 36, 0.11),
+    inset 0 2.5px 4px rgba(255, 255, 255, 1),
+    inset 0 -7px 14px rgba(174, 156, 128, 0.18);
+}
+
+.maa-nav-desktop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.maa-nav-mobile {
+  display: none;
+}
+
+/* Brand Lockup */
+.maa-island-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.maa-brand-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: var(--maa-recessed-mint-bg);
+  border: 1.5px solid rgba(5, 107, 86, 0.22);
+  color: var(--maa-teal);
+  flex-shrink: 0;
+}
+
+.maa-brand-circle.small {
+  width: 34px;
+  height: 34px;
+}
+
+.maa-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.maa-brand-text strong {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #10231c;
+}
+
+.maa-brand-text small {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #52645e;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+/* Desktop Center Links + Gold Indicator Dot */
+.maa-island-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.maa-island-link {
+  position: relative;
+  background: transparent;
+  border: none;
+  padding: 6px 2px 9px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #42554e;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+
+.maa-island-link:hover {
+  color: #056b56;
+}
+
+.maa-island-link.active {
+  font-weight: 600;
+  color: #10231c;
+}
+
+.maa-active-gold-dot {
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #b3925c;
+  transform: translateX(-50%) scale(0);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.maa-island-link.active .maa-active-gold-dot {
+  transform: translateX(-50%) scale(1);
+}
+
+/* Desktop Right Actions */
+.maa-island-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.maa-ist-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  white-space: nowrap;
+}
+
+.maa-ist-pill.open {
+  background: var(--maa-recessed-mint-bg);
+  color: #056b56;
+}
+
+.maa-ist-pill.closed {
+  background: var(--maa-recessed-sand-bg);
+  color: #92400e;
+}
+
+.maa-ist-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+}
+
+.maa-ist-pill.open .maa-ist-dot {
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
+}
+
+.maa-ist-pill.closed .maa-ist-dot {
+  background: #f59e0b;
+}
+
+.maa-live-table-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  border: 1px solid rgba(5, 107, 86, 0.2);
+  background: var(--maa-recessed-mint-bg);
+  color: #056b56;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.maa-live-table-pill .live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #0d9488;
+  animation: ticketPulse 1.4s ease-in-out infinite;
+}
+
+.maa-lang-pod {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 11px;
+  border-radius: 9999px;
+  background: var(--maa-porcelain-pod-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--maa-pod-shadow);
+}
+
+.maa-lang-globe {
+  color: #42554e;
+  flex-shrink: 0;
+}
+
+.maa-lang-trigger {
+  height: 28px !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 4px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #10231c !important;
+  box-shadow: none !important;
+}
+
+.maa-island-order-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(167, 243, 208, 0.24);
+  background: var(--maa-teal-jewel-bg);
+  box-shadow: var(--maa-jewel-shadow);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.maa-count-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #056b56;
+  font-size: 11.5px;
+  font-weight: 700;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.maa-count-badge.bounce {
+  transform: scale(1.24);
+}
+
+/* Mobile Layout (< 1024px) */
+@media (max-width: 1023px) {
+  .maa-nav-header {
+    padding: 10px 12px 6px;
+  }
+  .maa-nav-island {
+    padding: 8px 12px;
+  }
+  .maa-nav-island--scrolled {
+    padding: 7px 12px;
+  }
+  .maa-nav-desktop {
+    display: none;
+  }
+  .maa-nav-mobile {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .maa-hamburger-pod {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    display: grid;
+    place-items: center;
+    background: var(--maa-porcelain-pod-bg);
+    border: 1.5px solid rgba(255, 255, 255, 0.96);
+    box-shadow: var(--maa-pod-shadow);
+    cursor: pointer;
+  }
+  .maa-ham-bars {
+    width: 18px;
+    height: 13px;
+    position: relative;
+    display: block;
+  }
+  .maa-ham-bars span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    border-radius: 9999px;
+    background: #10231c;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+  .maa-ham-bars span:nth-child(1) { top: 0; }
+  .maa-ham-bars span:nth-child(2) { top: 5.5px; }
+  .maa-ham-bars span:nth-child(3) { top: 11px; }
+
+  .maa-hamburger-pod.open .maa-ham-bars span:nth-child(1) {
+    transform: translateY(5.5px) rotate(45deg);
+  }
+  .maa-hamburger-pod.open .maa-ham-bars span:nth-child(2) {
+    opacity: 0;
+  }
+  .maa-hamburger-pod.open .maa-ham-bars span:nth-child(3) {
+    transform: translateY(-5.5px) rotate(-45deg);
+  }
+
+  .maa-mobile-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    line-height: 1;
+    justify-self: center;
+  }
+  .maa-mobile-brand strong {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: #10231c;
+  }
+  .maa-mobile-brand small {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #52645e;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .maa-mobile-order-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: 1px solid rgba(167, 243, 208, 0.24);
+    background: var(--maa-teal-jewel-bg);
+    box-shadow: var(--maa-jewel-shadow);
+    color: #ffffff;
+    cursor: pointer;
+    justify-self: end;
+  }
+}
+
+/* Mobile Left Slide-Out Porcelain Drawer */
+.maa-drawer-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.maa-drawer-layer.open {
+  pointer-events: auto;
+}
+
+.maa-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 35, 28, 0.24);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+
+.maa-drawer-layer.open .maa-drawer-backdrop {
+  opacity: 1;
+}
+
+.maa-drawer-sheet {
+  position: fixed;
+  top: 12px;
+  bottom: 12px;
+  left: 12px;
+  width: min(84vw, 330px);
+  border-radius: 28px;
+  background: var(--maa-porcelain-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow: var(--maa-porcelain-shadow);
+  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  transform: translateX(-114%);
+  opacity: 0;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+  overflow-y: auto;
+}
+
+.maa-drawer-layer.open .maa-drawer-sheet {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.maa-drawer-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.maa-drawer-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.maa-drawer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.maa-drawer-close-pod {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: var(--maa-porcelain-pod-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--maa-pod-shadow);
+  color: #10231c;
+  cursor: pointer;
+}
+
+.maa-drawer-status-row {
+  display: flex;
+  align-items: center;
+}
+
+.maa-drawer-active-tab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--maa-recessed-mint-bg);
+  border: 1px solid rgba(5, 107, 86, 0.18);
+  color: #056b56;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.maa-drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.maa-drawer-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #10231c;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transform: translateX(-18px);
+  opacity: 0;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, background 0.18s ease;
+}
+
+.maa-drawer-layer.open .maa-drawer-nav-item {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.maa-drawer-nav-item.active {
+  background: var(--maa-recessed-mint-bg);
+  border-color: rgba(5, 107, 86, 0.16);
+  box-shadow: var(--maa-recessed-shadow);
+  color: #056b56;
+  font-weight: 600;
+}
+
+.maa-drawer-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.maa-drawer-gold-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #b3925c;
+}
+
+.maa-drawer-item-arrow {
+  opacity: 0.55;
+}
+
+.maa-drawer-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(17, 50, 40, 0.08);
+}
+
+.maa-drawer-lang-pod {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  background: var(--maa-porcelain-pod-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--maa-pod-shadow);
+}
+
+.maa-drawer-lang-trigger {
+  flex: 1;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+}
+
+.maa-drawer-quick-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.maa-drawer-pod-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: var(--maa-porcelain-pod-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--maa-pod-shadow);
+  color: #10231c;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maa-drawer-sheet,
+  .maa-drawer-nav-item,
+  .maa-drawer-backdrop,
+  .maa-active-gold-dot,
+  .maa-ham-bars span {
+    transition: none !important;
+  }
+  .maa-drawer-nav-item {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   Slow-Luxury Ceramic Glaze Shimmer Category Bar (<MenuCategoryBar />)
+   ========================================================================== */
+
+.maa-menu-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.maa-cat-bar-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.maa-cat-track {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 14px 24px 18px;
+}
+.maa-cat-track::-webkit-scrollbar {
+  display: none;
+}
+
+.maa-cat-mask-right {
+  mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
+}
+.maa-cat-mask-left {
+  mask-image: linear-gradient(to right, transparent 0%, black 10%, black 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 100%);
+}
+.maa-cat-mask-both {
+  mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
+.maa-cat-scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-54%);
+  z-index: 4;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: var(--maa-porcelain-pod-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--maa-pod-shadow);
+  color: #10231c;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.maa-cat-scroll-btn:hover {
+  transform: translateY(-58%) scale(1.06);
+}
+.maa-cat-scroll-btn.left {
+  left: 2px;
+}
+.maa-cat-scroll-btn.right {
+  right: 2px;
+}
+
+@media (max-width: 760px) {
+  .maa-cat-scroll-btn {
+    display: none;
+  }
+  .maa-cat-track {
+    padding: 12px 10px 16px;
+    gap: 10px;
+  }
+}
+
+/* Sculpted Coastal Porcelain Category Pill — Slow Silky Luxury Transitions */
+.maa-cat-pill {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #10231c;
+  background: linear-gradient(155deg, #ffffff 0%, #fcf9f2 60%, #f1e9dc 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 12px 24px -10px rgba(16, 35, 28, 0.13),
+    0 4px 10px -4px rgba(74, 58, 36, 0.07),
+    inset 0 2px 3px rgba(255, 255, 255, 1),
+    inset 0 -5px 10px rgba(174, 156, 128, 0.18);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    background 1s ease-out,
+    color 0.95s ease-out,
+    border-color 1s ease-out;
+  will-change: transform;
+}
+
+.maa-cat-pill:hover {
+  transform: translateY(-3.5px);
+  box-shadow:
+    0 18px 32px -12px rgba(16, 35, 28, 0.18),
+    0 6px 14px -6px rgba(74, 58, 36, 0.10),
+    inset 0 2.5px 4px rgba(255, 255, 255, 1),
+    inset 0 -6px 12px rgba(174, 156, 128, 0.22);
+}
+
+.maa-cat-pill:active {
+  transform: translateY(1px) scale(0.965);
+  transition-duration: 0.16s;
+}
+
+.maa-cat-icon {
+  display: inline-flex;
+  color: #056b56;
+  transition:
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.95s ease-out;
+}
+.maa-cat-pill:hover .maa-cat-icon {
+  transform: rotate(-10deg) scale(1.12);
+}
+
+/* Recessed Count Capsules */
+.maa-cat-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(237, 229, 215, 0.8);
+  color: #52645e;
+  box-shadow: inset 0 1.5px 3px rgba(74, 58, 36, 0.12);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Active Deep-Teal Ceramic Jewel State */
+.maa-cat-pill--active {
+  color: #ffffff;
+  background: linear-gradient(180deg, #097c62 0%, #045946 100%);
+  border-color: rgba(167, 243, 208, 0.28);
+  box-shadow:
+    0 16px 30px -10px rgba(4, 89, 70, 0.44),
+    inset 0 2px 3px rgba(167, 243, 208, 0.32),
+    inset 0 -5px 10px rgba(2, 42, 33, 0.38);
+}
+.maa-cat-pill--active:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 20px 36px -10px rgba(4, 89, 70, 0.50),
+    inset 0 2px 3px rgba(167, 243, 208, 0.36),
+    inset 0 -5px 10px rgba(2, 42, 33, 0.40);
+}
+.maa-cat-pill--active .maa-cat-icon {
+  color: #e6d3ad;
+  transform: scale(1.06);
+}
+.maa-cat-pill--active .maa-cat-count {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: inset 0 1.5px 2px rgba(0, 0, 0, 0.18);
+}
+
+/* Single Slow Sunlit Ceramic Glaze Sheen Sweep on Tap */
+.maa-cat-pill::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -65%;
+  width: 55%;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 248, 232, 0.38) 48%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-22deg) translateX(0);
+  opacity: 0;
+}
+
+.maa-cat-pill--shimmer::after {
+  animation: maa-glaze-sweep 2.1s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+@keyframes maa-glaze-sweep {
+  0% {
+    opacity: 0;
+    transform: skewX(-22deg) translateX(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: skewX(-22deg) translateX(460%);
+  }
+}
+
+@keyframes maa-dish-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.maa-dish-enter {
+  animation: maa-dish-fade-up 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maa-cat-pill,
+  .maa-cat-icon {
+    transition-duration: 0.01ms !important;
+  }
+  .maa-cat-pill--shimmer::after,
+  .maa-dish-enter {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Sculpted Coastal Porcelain Reusable Surface Utilities
+   ========================================================================== */
+
+.maa-card-lg {
+  border-radius: 30px;
+  background: var(--maa-porcelain-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--maa-porcelain-shadow);
+  color: var(--maa-ink);
+}
+
+.maa-card-md {
+  border-radius: 24px;
+  background: var(--maa-porcelain-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--maa-porcelain-shadow);
+  color: var(--maa-ink);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.maa-card-md:hover {
+  transform: translateY(-4px);
+}
+
+.maa-pod {
+  border-radius: 16px;
+  background: var(--maa-porcelain-pod-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--maa-pod-shadow);
+  color: var(--maa-ink);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.maa-pod:hover {
+  transform: translateY(-1px);
+}
+
+.maa-pod:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.maa-recessed {
+  border-radius: 18px;
+  background: var(--maa-recessed-sand-bg);
+  border: 1px solid rgba(17, 50, 40, 0.08);
+  box-shadow: var(--maa-recessed-shadow);
+}
+
+.maa-recessed-mint {
+  border-radius: 18px;
+  background: var(--maa-recessed-mint-bg);
+  border: 1px solid rgba(5, 107, 86, 0.14);
+  box-shadow: var(--maa-recessed-shadow);
+}
+
+.maa-btn-teal {
+  border-radius: 16px;
+  background: var(--maa-teal-jewel-bg);
+  border: 1px solid rgba(167, 243, 208, 0.24);
+  box-shadow: var(--maa-jewel-shadow);
+  color: #ffffff;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.maa-btn-teal:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.maa-btn-teal:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+
+/* ==========================================================================
+   /about & /contact — Editorial Heirloom × Coastal Porcelain Styles
+   ========================================================================== */
+
+.maa-recessed-sand {
+  background: var(--maa-recessed-sand-bg);
+  border: 1px solid rgba(179, 146, 92, 0.24);
+  box-shadow: var(--maa-recessed-shadow);
+}
+
+/* Slow-luxury 1.15s Ceramic Glaze Shimmer override for /about pills */
+.maa-cat-pill--slow {
+  transition:
+    transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+    background 1.05s ease-out,
+    color 0.9s ease-out,
+    border-color 1.05s ease-out;
+}
+
+.maa-dropcap {
+  float: left;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 3.1rem;
+  line-height: 0.86;
+  padding: 6px 12px 4px 0;
+  color: #056b56;
+  font-weight: 600;
+}
+
+.maa-gold-ornament {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.maa-gold-ornament-line {
+  height: 1px;
+  flex: 1;
+  max-width: 72px;
+  background: linear-gradient(90deg, rgba(179, 146, 92, 0.12), rgba(179, 146, 92, 0.65));
+}
+
+.maa-portrait-arch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-top-left-radius: 999px;
+  border-top-right-radius: 999px;
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+  background: linear-gradient(155deg, #ffffff 0%, #f8f2e6 60%, #ece3d2 100%);
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 20px 38px -16px rgba(16, 35, 28, 0.16),
+    inset 0 2px 4px rgba(255, 255, 255, 1),
+    inset 0 -10px 18px rgba(174, 156, 128, 0.22);
+}
+
+.maa-portrait-arch--owner {
+  box-shadow:
+    0 24px 44px -16px rgba(5, 107, 86, 0.2),
+    0 0 0 1px rgba(179, 146, 92, 0.35),
+    inset 0 2px 4px rgba(255, 255, 255, 1);
+}
+
+.maa-portrait-placeholder {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.9), rgba(239, 232, 220, 0.85));
+}
+
+.maa-portrait-crest {
+  height: 52px;
+  width: 52px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #056b56;
+  background: var(--maa-recessed-mint-bg);
+  border: 1px solid rgba(5, 107, 86, 0.18);
+  box-shadow: var(--maa-recessed-shadow);
+}
+
+.maa-portrait-monogram {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #10231c;
+}
+
+.maa-owner-signature {
+  font-family: 'Dancing Script', cursive;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: #056b56;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maa-cat-pill--slow {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Sculpted Coastal Porcelain Reusable Surface Utilities
+   ========================================================================== */
+
+.maa-card-lg {
+  border-radius: 30px;
+  background: var(--maa-porcelain-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--maa-porcelain-shadow);
+  color: var(--maa-ink);
+}
+
+.maa-card-md {
+  border-radius: 24px;
+  background: var(--maa-porcelain-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--maa-porcelain-shadow);
+  color: var(--maa-ink);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.maa-card-md:hover {
+  transform: translateY(-4px);
+}
+
+.maa-pod {
+  border-radius: 16px;
+  background: var(--maa-porcelain-pod-bg);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: var(--maa-pod-shadow);
+  color: var(--maa-ink);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.maa-pod:hover {
+  transform: translateY(-1px);
+}
+
+.maa-pod:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.maa-recessed {
+  border-radius: 18px;
+  background: var(--maa-recessed-sand-bg);
+  border: 1px solid rgba(17, 50, 40, 0.08);
+  box-shadow: var(--maa-recessed-shadow);
+}
+
+.maa-recessed-mint {
+  border-radius: 18px;
+  background: var(--maa-recessed-mint-bg);
+  border: 1px solid rgba(5, 107, 86, 0.14);
+  box-shadow: var(--maa-recessed-shadow);
+}
+
+.maa-btn-teal {
+  border-radius: 16px;
+  background: var(--maa-teal-jewel-bg);
+  border: 1px solid rgba(167, 243, 208, 0.24);
+  box-shadow: var(--maa-jewel-shadow);
+  color: #ffffff;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.maa-btn-teal:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+.maa-btn-teal:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+
+/* ==========================================================================
+   Hours & Location — Slow-Luxury Coastal Animations & Specular Sheen
+   ========================================================================== */
+
+.maa-eyebrow-mint {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: var(--maa-recessed-mint-bg);
+  border: 1px solid rgba(5, 107, 86, 0.14);
+  box-shadow: var(--maa-recessed-shadow);
+}
+
+.hours-today-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #056b56;
+  background: rgba(5, 107, 86, 0.12);
+  vertical-align: middle;
+}
+
+.hours-row.is-today-active {
+  border-color: rgba(5, 107, 86, 0.24);
+}
+
+/* Cursor-tracking specular sheen surface */
+.maa-sheen-card {
+  --mx: 50%;
+  --my: 25%;
+  overflow: hidden;
+}
+
+.maa-sheen-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.58),
+    rgba(179, 146, 92, 0.08) 42%,
+    transparent 70%
+  );
+  transition: opacity 0.45s ease;
+  z-index: 1;
+}
+
+.maa-sheen-card:hover::before {
+  opacity: 1;
+}
+
+.maa-sheen-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* 1.15s Ceramic Glaze Shimmer for Google Maps CTA & Contact Pods */
+.maa-glaze-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.maa-glaze-sheen::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -135%;
+  width: 65%;
+  height: 140%;
+  transform: skewX(-24deg);
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 100%
+  );
+}
+
+.maa-contact-pod:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.maa-arrow-glide {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.porcelain-card-location:hover .maa-arrow-glide {
+  transform: translate(3px, -3px);
+}
+
+@keyframes maa-ceramic-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes maa-glaze-sweep {
+  from {
+    left: -135%;
+  }
+  to {
+    left: 165%;
+  }
+}
+
+@keyframes maa-phone-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-11deg); }
+  60% { transform: rotate(9deg); }
+}
+
+@keyframes maa-mail-tilt {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-2px) rotate(-6deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .maa-float-reveal-0 {
+    animation: maa-ceramic-reveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .maa-float-reveal-1 {
+    animation: maa-ceramic-reveal 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  }
+  .maa-float-reveal-2 {
+    animation: maa-ceramic-reveal 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+  }
+  .maa-float-reveal-3 {
+    animation: maa-ceramic-reveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+  }
+
+  .maa-glaze-sheen:hover::after,
+  .porcelain-card-location:hover .maa-glaze-sheen::after {
+    animation: maa-glaze-sweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1;
+  }
+
+  .maa-contact-pod:hover .maa-icon-phone {
+    animation: maa-phone-wiggle 0.55s ease-in-out 1;
+  }
+
+  .maa-contact-pod:hover .maa-icon-mail {
+    animation: maa-mail-tilt 0.5s ease-in-out 1;
+  }
+}
+
+
+/* ==========================================================================
+   Demo 01 — Staggered Porcelain Cascade Gallery
+   ========================================================================== */
+
+.maa-cascade-tile {
+  opacity: 0;
+  transform: translateY(18px) scale(0.98);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.maa-cascade-tile.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.maa-cascade-tile.is-revealed:hover {
+  transform: translateY(-4px) scale(1);
+}
+
+.maa-cascade-img {
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.maa-cascade-tile:hover .maa-cascade-img {
+  transform: scale(1.045);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maa-cascade-tile {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .maa-cascade-tile.is-revealed:hover,
+  .maa-cascade-tile:hover .maa-cascade-img {
+    transform: none;
+    transition: none;
+  }
+}
+
+
+/* ==========================================================================
+   Design 05 — Minimal Floating Island Footer & Women-Owned Stamp
+   ========================================================================== */
+
+@keyframes maa-stamp-slam-kf {
+  0% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: scale(2.2) rotate(-14deg);
+  }
+  72% {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(0.96) rotate(-7deg);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: scale(1) rotate(-7deg);
+  }
+}
+
+@keyframes maa-stamp-shockwave-kf {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .maa-stamp-slam {
+    animation: maa-stamp-slam-kf 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .maa-stamp-shockwave {
+    animation: maa-stamp-shockwave-kf 0.65s ease-out both;
+  }
+}

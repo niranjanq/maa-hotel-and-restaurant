@@ -6,6 +6,7 @@ import { OrderValidationError, updateQrOrderStatus } from '@/lib/neon-db.server'
 
 const statusSchema = z.object({
   status: z.enum(['NEW', 'RECEIVED', 'PREPARING', 'SERVED', 'PAID', 'CANCELLED']),
+  cancellation_reason: z.string().trim().max(240).optional(),
 });
 
 export const Route = createFileRoute('/api/orders/$id')({
@@ -19,7 +20,11 @@ export const Route = createFileRoute('/api/orders/$id')({
           return Response.json({ error: 'Invalid order status.' }, { status: 400 });
         }
         try {
-          const order = await updateQrOrderStatus(params.id, parsed.data.status);
+          const order = await updateQrOrderStatus(
+            params.id,
+            parsed.data.status,
+            parsed.data.cancellation_reason,
+          );
           publishOrderEvent({ type: 'order.updated', order });
           return Response.json({ order });
         } catch (err) {

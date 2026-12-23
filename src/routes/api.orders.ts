@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
+import { getIstScheduleStatus } from '@/lib/ist-schedule';
 import { isManagerAuthenticated, unauthorizedManagerResponse } from '@/lib/manager-auth.server';
 import { publishOrderEvent } from '@/lib/qr-events.server';
 import { createQrOrder, listQrOrders, OrderValidationError } from '@/lib/neon-db.server';
@@ -35,6 +36,13 @@ export const Route = createFileRoute('/api/orders')({
         return Response.json({ orders });
       },
       POST: async ({ request }) => {
+        const ist = getIstScheduleStatus();
+        if (!ist.isOpen) {
+          return Response.json(
+            { code: 'RESTAURANT_CLOSED', error: ist.message },
+            { status: 403 },
+          );
+        }
         const body = await request.json().catch(() => null);
         const parsed = createOrderSchema.safeParse(body);
         if (!parsed.success) {

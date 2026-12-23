@@ -80,7 +80,7 @@ export async function compressImageToWebP(
 /** Compress to WebP in browser and upload directly to Neon Object Storage via presigned PUT URL. */
 export async function uploadCompressedWebP(
   file: File,
-  folder: 'menu' | 'gallery',
+  folder: 'menu' | 'gallery' | 'team',
 ): Promise<{
   image_url: string;
   storage_key: string;
@@ -92,7 +92,9 @@ export async function uploadCompressedWebP(
     file,
     folder === 'menu'
       ? { maxWidth: 800, quality: 0.75, withBlurPlaceholder: false }
-      : { maxWidth: 1600, quality: 0.8, withBlurPlaceholder: true },
+      : folder === 'team'
+        ? { maxWidth: 800, quality: 0.8, withBlurPlaceholder: true }
+        : { maxWidth: 1600, quality: 0.8, withBlurPlaceholder: true },
   );
 
   const presignRes = await fetch('/api/storage/presign', {
