@@ -1,4 +1,4 @@
-﻿const DEFAULT_MAPS_LINK =
+const DEFAULT_MAPS_LINK =
   'https://www.google.com/maps/search/?api=1&query=MAA+HOTEL+AND+RESTAURANT+Chandipur+Srikona+Odisha&query_place_id=ChIJZ4uUcADzHDoRyHUyxnUwjXo';
 
 export const restaurantInfo = {
@@ -15,5 +15,5 @@ export const restaurantInfo = {
     (import.meta.env['VITE_RESTAURANT_MAPS_LINK'] as string | undefined) || DEFAULT_MAPS_LINK,
   email:
     (import.meta.env['VITE_RESTAURANT_EMAIL'] as string | undefined) ||
-    'hello@maahotelandrestaurant.in',
+    'contact@maahotelandrestaurant.in',
 } as const;

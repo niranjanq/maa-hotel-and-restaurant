@@ -106,7 +106,7 @@ export function HoursLocationContactPods() {
           title={restaurantInfo.email}
         >
           <Mail size={16} className="text-[#056B56] shrink-0 maa-icon-mail" />
-          <span className="break-all sm:break-normal">Email Us</span>
+          <span className="break-all sm:break-normal">Write to Us</span>
         </a>
       </div>
 
